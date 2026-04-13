@@ -1,0 +1,156 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/constants/api_constants.dart';
+import '../core/services/permissions_service.dart';
+import '../core/services/shared_prefs_service.dart';
+import '../core/utils/network_info.dart';
+
+import '../features/auth/data/datasources/firebase_auth_datasource.dart';
+import '../features/auth/data/repositories/auth_repository_impl.dart';
+import '../features/auth/domain/repositories/auth_repository.dart';
+import '../features/auth/presentation/bloc/auth_cubit.dart';
+
+import '../features/menu_scanner/data/datasources/menu_local_datasource.dart';
+import '../features/menu_scanner/data/datasources/menu_remote_datasource.dart';
+import '../features/menu_scanner/data/repositories/menu_repository_impl.dart';
+import '../features/menu_scanner/domain/repositories/menu_repository.dart';
+import '../features/menu_scanner/domain/usecases/scan_menu_usecase.dart';
+import '../features/menu_scanner/presentation/bloc/scanner_cubit.dart';
+
+import '../features/calorie_lookup/data/datasources/nutrition_local_datasource.dart';
+import '../features/calorie_lookup/data/datasources/nutrition_remote_datasource.dart';
+import '../features/calorie_lookup/data/repositories/nutrition_repository_impl.dart';
+import '../features/calorie_lookup/domain/repositories/nutrition_repository.dart';
+import '../features/calorie_lookup/domain/usecases/get_nutrition_info_usecase.dart';
+import '../features/calorie_lookup/presentation/bloc/nutrition_cubit.dart';
+
+import '../features/menu_display/presentation/bloc/menu_display_cubit.dart';
+import '../features/permissions/presentation/bloc/permissions_cubit.dart';
+import '../features/splash/presentation/bloc/splash_cubit.dart';
+
+final sl = GetIt.instance;
+
+Future<void> configureDependencies() async {
+  // External
+  final prefs = await SharedPreferences.getInstance();
+  sl.registerLazySingleton<SharedPreferences>(() => prefs);
+  sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
+  sl.registerLazySingleton<Connectivity>(() => Connectivity());
+  sl.registerLazySingleton<Dio>(() {
+    final dio = Dio(BaseOptions(
+      connectTimeout: ApiConstants.connectTimeout,
+      receiveTimeout: ApiConstants.receiveTimeout,
+    ));
+    return dio;
+  });
+
+  // Core
+  sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
+  sl.registerLazySingleton<SharedPrefsService>(() => SharedPrefsService(sl()));
+  sl.registerLazySingleton<PermissionsService>(() => PermissionsService());
+
+  // Auth
+  sl.registerLazySingleton<FirebaseAuthDataSource>(
+    () => FirebaseAuthDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(sl()),
+  );
+  sl.registerFactory(() => AuthCubit(sl(), sl()));
+
+  // Menu Scanner
+  sl.registerLazySingleton<MenuRemoteDataSource>(
+    () => MenuRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<MenuLocalDataSource>(
+    () => MenuLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<MenuRepository>(
+    () => MenuRepositoryImpl(sl(), sl()),
+  );
+  sl.registerLazySingleton(() => ScanMenuUseCase(sl()));
+  sl.registerFactory(() => ScannerCubit(sl()));
+
+  // Calorie Lookup
+  sl.registerLazySingleton<NutritionRemoteDataSource>(
+    () => NutritionRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<NutritionLocalDataSource>(
+    () => NutritionLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<NutritionRepository>(
+    () => NutritionRepositoryImpl(sl(), sl(), sl()),
+  );
+  sl.registerLazySingleton(() => GetNutritionInfoUseCase(sl()));
+  sl.registerLazySingleton(() => GetNutritionBatchUseCase(sl()));
+  sl.registerFactory(() => NutritionCubit(sl(), sl()));
+
+  // Menu Display
+  sl.registerFactory(() => MenuDisplayCubit(sl()));
+
+  // Permissions
+  sl.registerFactory(() => PermissionsCubit(sl(), sl()));
+
+  // Splash
+  sl.registerFactory(() => SplashCubit());
+}
+
+/// Auth-free version for web/testing — skips Firebase entirely.
+Future<void> configureDependenciesForTesting() async {
+  // External
+  final prefs = await SharedPreferences.getInstance();
+  sl.registerLazySingleton<SharedPreferences>(() => prefs);
+  sl.registerLazySingleton<Connectivity>(() => Connectivity());
+  sl.registerLazySingleton<Dio>(() {
+    final dio = Dio(BaseOptions(
+      connectTimeout: ApiConstants.connectTimeout,
+      receiveTimeout: ApiConstants.receiveTimeout,
+    ));
+    return dio;
+  });
+
+  // Core
+  sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
+  sl.registerLazySingleton<SharedPrefsService>(() => SharedPrefsService(sl()));
+  sl.registerLazySingleton<PermissionsService>(() => PermissionsService());
+
+  // Menu Scanner
+  sl.registerLazySingleton<MenuRemoteDataSource>(
+    () => MenuRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<MenuLocalDataSource>(
+    () => MenuLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<MenuRepository>(
+    () => MenuRepositoryImpl(sl(), sl()),
+  );
+  sl.registerLazySingleton(() => ScanMenuUseCase(sl()));
+  sl.registerFactory(() => ScannerCubit(sl()));
+
+  // Calorie Lookup
+  sl.registerLazySingleton<NutritionRemoteDataSource>(
+    () => NutritionRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<NutritionLocalDataSource>(
+    () => NutritionLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<NutritionRepository>(
+    () => NutritionRepositoryImpl(sl(), sl(), sl()),
+  );
+  sl.registerLazySingleton(() => GetNutritionInfoUseCase(sl()));
+  sl.registerLazySingleton(() => GetNutritionBatchUseCase(sl()));
+  sl.registerFactory(() => NutritionCubit(sl(), sl()));
+
+  // Menu Display
+  sl.registerFactory(() => MenuDisplayCubit(sl()));
+
+  // Permissions
+  sl.registerFactory(() => PermissionsCubit(sl(), sl()));
+
+  // Splash
+  sl.registerFactory(() => SplashCubit());
+}

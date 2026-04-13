@@ -45,5 +45,25 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Kalori Master needs access to your camera to scan restaurant menus and extract nutritional information.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Kalori Master needs access to your photo library to select menu images for nutritional analysis.</string>
+	<key>NSPhotoLibraryAddOnlyUsageDescription</key>
+	<string>Kalori Master needs permission to save scanned menu images to your photo library.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Kalori Master uses this identifier to provide personalized recommendations and improve user experience. You can change this setting in your privacy settings.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Kalori Master may use local network services to sync data between your devices.</string>
+	<key>NSBonjourServiceTypes</key>
+	<array>
+		<string>_kalorimaster._tcp</string>
+	</array>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>still-camera</string>
+	</array>
+	<key>MinimumOSVersion</key>
+	<string>12.0</string>
 </dict>
 </plist>

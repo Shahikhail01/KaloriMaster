@@ -5,7 +5,11 @@ import '../../../menu_scanner/domain/entities/menu_item.dart';
 import '../../../calorie_lookup/domain/entities/nutrition_info.dart';
 import '../../../calorie_lookup/presentation/bloc/nutrition_cubit.dart';
 import '../../../calorie_lookup/presentation/bloc/nutrition_state.dart';
-import '../../../calorie_lookup/presentation/widgets/calorie_display_widget.dart';
+import '../../../calorie_lookup/presentation/widgets/macro_chart_widget.dart';
+import '../../../calorie_lookup/presentation/widgets/health_score_badge_widget.dart';
+import '../../../calorie_lookup/presentation/widgets/allergen_warning_widget.dart';
+import '../../../calorie_lookup/presentation/widgets/add_to_meal_log_dialog.dart';
+import '../../../meal_log/presentation/bloc/meal_log_cubit.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 
@@ -108,6 +112,13 @@ class MenuItemDetailPage extends StatelessWidget {
             ),
             const SizedBox(height: AppConstants.spacingL),
             if (resolvedNutrition != null) ...[
+              // Health Score Badge
+              Center(
+                child: HealthScoreBadge(nutrition: resolvedNutrition, size: 100),
+              ),
+              const SizedBox(height: AppConstants.spacingL),
+
+              // Main Nutrition Title
               const Text(
                 'Nutrition Information',
                 style: TextStyle(
@@ -117,9 +128,31 @@ class MenuItemDetailPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppConstants.spacingM),
-              CalorieDisplayWidget(nutrition: resolvedNutrition),
+
+              // Macro Chart
+              Container(
+                padding: const EdgeInsets.all(AppConstants.spacingM),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppConstants.radiusM),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Center(
+                  child: MacroChart(nutrition: resolvedNutrition, size: 180),
+                ),
+              ),
+              const SizedBox(height: AppConstants.spacingL),
+
+              // Basic Nutrients Table
+              _buildNutrientGrid(context, resolvedNutrition),
+              const SizedBox(height: AppConstants.spacingL),
+
+              // Allergen Warning
+              AllergenWarning(nutrition: resolvedNutrition),
+              const SizedBox(height: AppConstants.spacingL),
+
+              // Serving Info
               if (resolvedNutrition.servingUnit != null) ...[
-                const SizedBox(height: AppConstants.spacingM),
                 Container(
                   padding: const EdgeInsets.all(AppConstants.spacingM),
                   decoration: BoxDecoration(
@@ -139,7 +172,19 @@ class MenuItemDetailPage extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: AppConstants.spacingL),
               ],
+
+              // Add to Meal Log Button
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: () => _showAddToMealLogDialog(context, resolvedNutrition),
+                  icon: const Icon(Icons.add_circle_outline),
+                  label: const Text('Add to Meal Log'),
+                ),
+              ),
             ] else if (isLoading) ...[
               Container(
                 width: double.infinity,
@@ -190,6 +235,149 @@ class MenuItemDetailPage extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  /// Build a grid of nutrient information with daily value percentages
+  Widget _buildNutrientGrid(BuildContext context, NutritionInfo nutrition) {
+    // Assume standard daily values for adults
+    const dailyValues = {
+      'protein': 50.0,
+      'carbs': 300.0,
+      'fat': 78.0,
+      'fiber': 25.0,
+      'sugar': 50.0,
+      'sodium': 2300.0,
+      'saturatedFat': 20.0,
+      'cholesterol': 300.0,
+    };
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusM),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          headingRowColor:
+              WidgetStateColor.resolveWith((states) => AppColors.surfaceVariant),
+          columns: const [
+            DataColumn(label: Text('Nutrient')),
+            DataColumn(label: Text('Amount'), numeric: true),
+            DataColumn(label: Text('% Daily')),
+          ],
+          rows: [
+            if (nutrition.protein != null)
+              _buildNutrientRow(
+                'Protein',
+                nutrition.protein!,
+                'g',
+                dailyValues['protein']!,
+              ),
+            if (nutrition.carbs != null)
+              _buildNutrientRow(
+                'Carbs',
+                nutrition.carbs!,
+                'g',
+                dailyValues['carbs']!,
+              ),
+            if (nutrition.fat != null)
+              _buildNutrientRow(
+                'Fat',
+                nutrition.fat!,
+                'g',
+                dailyValues['fat']!,
+              ),
+            if (nutrition.fiber != null)
+              _buildNutrientRow(
+                'Fiber',
+                nutrition.fiber!,
+                'g',
+                dailyValues['fiber']!,
+              ),
+            if (nutrition.sugar != null)
+              _buildNutrientRow(
+                'Sugar',
+                nutrition.sugar!,
+                'g',
+                dailyValues['sugar']!,
+              ),
+            if (nutrition.sodium != null)
+              _buildNutrientRow(
+                'Sodium',
+                nutrition.sodium!,
+                'mg',
+                dailyValues['sodium']!,
+              ),
+            if (nutrition.saturatedFat != null)
+              _buildNutrientRow(
+                'Sat. Fat',
+                nutrition.saturatedFat!,
+                'g',
+                dailyValues['saturatedFat']!,
+              ),
+            if (nutrition.cholesterol != null)
+              _buildNutrientRow(
+                'Cholesterol',
+                nutrition.cholesterol!,
+                'mg',
+                dailyValues['cholesterol']!,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Create a nutrient data row with daily value percentage
+  DataRow _buildNutrientRow(
+    String name,
+    double amount,
+    String unit,
+    double dailyValue,
+  ) {
+    final percentage = ((amount / dailyValue) * 100).clamp(0, 999).toStringAsFixed(0);
+    final percentNum = int.parse(percentage);
+    final color = percentNum > 75
+        ? AppColors.error
+        : percentNum > 50
+            ? AppColors.warning
+            : AppColors.success;
+
+    return DataRow(cells: [
+      DataCell(Text(name)),
+      DataCell(Text('${amount.toStringAsFixed(1)}$unit')),
+      DataCell(
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: color),
+          ),
+          child: Text(
+            '$percentage%',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: color,
+              fontSize: 11,
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  /// Show dialog to add food to meal log
+  void _showAddToMealLogDialog(BuildContext context, NutritionInfo nutrition) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AddToMealLogDialog(
+        nutrition: nutrition,
+        mealLogCubit: context.read<MealLogCubit>(),
       ),
     );
   }

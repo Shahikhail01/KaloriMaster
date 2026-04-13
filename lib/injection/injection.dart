@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/api_constants.dart';
@@ -31,6 +32,15 @@ import '../features/calorie_lookup/presentation/bloc/nutrition_cubit.dart';
 import '../features/menu_display/presentation/bloc/menu_display_cubit.dart';
 import '../features/permissions/presentation/bloc/permissions_cubit.dart';
 import '../features/splash/presentation/bloc/splash_cubit.dart';
+
+import '../features/user_profile/data/repositories/user_profile_repository_impl.dart';
+import '../features/user_profile/domain/repositories/user_profile_repository.dart';
+import '../features/user_profile/domain/usecases/user_profile_usecases.dart';
+import '../features/user_profile/presentation/bloc/user_profile_cubit.dart';
+
+import '../features/scan_history/data/repositories/scan_history_repository_impl.dart';
+import '../features/scan_history/domain/repositories/scan_history_repository.dart';
+import '../features/scan_history/presentation/bloc/scan_history_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -97,6 +107,31 @@ Future<void> configureDependencies() async {
 
   // Splash
   sl.registerFactory(() => SplashCubit());
+
+  // User Profile
+  sl.registerLazySingleton<UserProfileLocalDataSource>(
+    () => UserProfileLocalDataSourceImpl(Hive),
+  );
+  sl.registerLazySingleton<UserProfileRepository>(
+    () => UserProfileRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => GetUserProfileUseCase(sl()));
+  sl.registerLazySingleton(() => SaveUserProfileUseCase(sl()));
+  sl.registerLazySingleton(() => IsProfileCompleteUseCase(sl()));
+  sl.registerFactory(() => UserProfileCubit(
+    getUserProfile: sl(),
+    saveUserProfile: sl(),
+    isProfileComplete: sl(),
+  ));
+
+  // Scan History
+  sl.registerLazySingleton<ScanHistoryLocalDataSource>(
+    () => ScanHistoryLocalDataSourceImpl(Hive),
+  );
+  sl.registerLazySingleton<ScanHistoryRepository>(
+    () => ScanHistoryRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerFactory(() => ScanHistoryCubit(repository: sl()));
 }
 
 /// Auth-free version for web/testing — skips Firebase entirely.
@@ -153,4 +188,29 @@ Future<void> configureDependenciesForTesting() async {
 
   // Splash
   sl.registerFactory(() => SplashCubit());
+
+  // User Profile
+  sl.registerLazySingleton<UserProfileLocalDataSource>(
+    () => UserProfileLocalDataSourceImpl(Hive),
+  );
+  sl.registerLazySingleton<UserProfileRepository>(
+    () => UserProfileRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => GetUserProfileUseCase(sl()));
+  sl.registerLazySingleton(() => SaveUserProfileUseCase(sl()));
+  sl.registerLazySingleton(() => IsProfileCompleteUseCase(sl()));
+  sl.registerFactory(() => UserProfileCubit(
+    getUserProfile: sl(),
+    saveUserProfile: sl(),
+    isProfileComplete: sl(),
+  ));
+
+  // Scan History
+  sl.registerLazySingleton<ScanHistoryLocalDataSource>(
+    () => ScanHistoryLocalDataSourceImpl(Hive),
+  );
+  sl.registerLazySingleton<ScanHistoryRepository>(
+    () => ScanHistoryRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerFactory(() => ScanHistoryCubit(repository: sl()));
 }

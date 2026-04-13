@@ -79,9 +79,9 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(AppConstants.spacingM),
                     decoration: BoxDecoration(
-                      color: Colors.orange.withAlpha(18),
+                      color: AppColors.warning.withValues(alpha: 0.07),
                       borderRadius: BorderRadius.circular(AppConstants.radiusM),
-                      border: Border.all(color: Colors.orange.withAlpha(70)),
+                      border: Border.all(color: AppColors.warning.withValues(alpha: 0.27)),
                     ),
                     child: Text(
                       nutritionState.message,
@@ -211,15 +211,25 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
         builder: (context, constraints) {
           final filterField = TextField(
             controller: _filterController,
+            style: const TextStyle(color: AppColors.textPrimary),
             decoration: InputDecoration(
               hintText: 'Filter scanned items',
-              prefixIcon: const Icon(Icons.search),
+              hintStyle: const TextStyle(color: AppColors.textHint),
+              prefixIcon: const Icon(Icons.search, color: AppColors.textHint),
               isDense: true,
               filled: true,
               fillColor: AppColors.surface,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppConstants.radiusM),
-                borderSide: BorderSide.none,
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppConstants.radiusM),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppConstants.radiusM),
+                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
               ),
             ),
           );
@@ -278,12 +288,30 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Look Up One Item'),
+          backgroundColor: AppColors.surfaceElevated,
+          title: const Text('Look Up One Item',
+              style: TextStyle(color: AppColors.textPrimary)),
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: const InputDecoration(
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: InputDecoration(
               hintText: 'Enter a dish name',
+              hintStyle: const TextStyle(color: AppColors.textHint),
+              filled: true,
+              fillColor: AppColors.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppConstants.radiusM),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppConstants.radiusM),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppConstants.radiusM),
+                borderSide: const BorderSide(color: AppColors.primary),
+              ),
             ),
             onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
           ),

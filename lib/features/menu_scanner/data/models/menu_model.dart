@@ -50,6 +50,18 @@ class MenuModel extends Menu {
     );
   }
 
+  factory MenuModel.fromDomain(Menu menu) {
+    return MenuModel(
+      id: menu.id,
+      restaurantName: menu.restaurantName,
+      items: menu.items,
+      scannedAt: menu.scannedAt,
+    );
+  }
+
+  /// Return self as domain entity (MenuModel IS a Menu)
+  Menu toDomain() => this;
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,

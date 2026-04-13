@@ -7,27 +7,31 @@ plugins {
 
 android {
     namespace = "com.kalorimaster.kalori_master"
-    compileSdk = 34
+    compileSdk = 35
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
 
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_1_8
+        jvmTarget = JavaVersion.VERSION_11
     }
 
     defaultConfig {
         applicationId = "com.kalorimaster.kalori_master"
         minSdk = 21
-        targetSdk = 34
+        targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         ndk {
             abiFilters "arm64-v8a", "x86_64"
         }
+        // Firebase Crashlytics mapping configuration
+        manifestPlaceholders = [
+            'appName': 'Kalori Master'
+        ]
     }
 
     bundle {
@@ -46,8 +50,18 @@ android {
         release {
             minifyEnabled true
             shrinkResources true
-            signingConfig = signingConfigs.debug
+            // Use proper production signing - configure before building for store
+            // signingConfig = signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        debug {
+            debuggable true
+        }
+    }
+    
+    // ProGuard configuration for Firebase and other libraries
+    packagingOptions {
+        exclude 'META-INF/proguard/androidx-*.pro'
     }
 }
 

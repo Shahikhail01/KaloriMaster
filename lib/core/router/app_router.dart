@@ -11,6 +11,7 @@ import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/home/presentation/pages/enhanced_home_page.dart';
 import '../../features/menu_scanner/presentation/bloc/scanner_cubit.dart';
 import '../../features/menu_scanner/presentation/pages/scanner_page.dart';
 import '../../features/menu_scanner/domain/entities/menu.dart';
@@ -20,6 +21,10 @@ import '../../features/calorie_lookup/presentation/bloc/nutrition_cubit.dart';
 import '../../features/menu_display/presentation/bloc/menu_display_cubit.dart';
 import '../../features/menu_display/presentation/pages/menu_results_page.dart';
 import '../../features/menu_display/presentation/pages/menu_item_detail_page.dart';
+import '../../features/user_profile/presentation/bloc/user_profile_cubit.dart';
+import '../../features/user_profile/presentation/pages/user_profile_setup_page.dart';
+import '../../features/scan_history/presentation/bloc/scan_history_cubit.dart';
+import '../../features/scan_history/presentation/pages/scan_history_page.dart';
 import '../../injection/injection.dart';
 
 final appRouter = GoRouter(
@@ -65,6 +70,27 @@ final appRouter = GoRouter(
       builder: (context, state) => BlocProvider(
         create: (_) => sl<MenuDisplayCubit>(),
         child: const HomePage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.enhancedHome,
+      builder: (context, state) => BlocProvider(
+        create: (_) => sl<MenuDisplayCubit>(),
+        child: const EnhancedHomePage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.profileSetup,
+      builder: (context, state) => BlocProvider(
+        create: (_) => sl<UserProfileCubit>(),
+        child: const UserProfileSetupPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.scanHistory,
+      builder: (context, state) => BlocProvider(
+        create: (_) => sl<ScanHistoryCubit>(),
+        child: const ScanHistoryPage(),
       ),
     ),
     GoRoute(

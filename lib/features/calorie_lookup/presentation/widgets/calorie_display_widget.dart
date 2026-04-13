@@ -27,9 +27,9 @@ class CalorieDisplayWidget extends StatelessWidget {
         padding: const EdgeInsets.symmetric(
             horizontal: AppConstants.spacingS, vertical: 4),
         decoration: BoxDecoration(
-          color: color.withAlpha(26),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(AppConstants.radiusS),
-          border: Border.all(color: color.withAlpha(80)),
+          border: Border.all(color: color.withValues(alpha: 0.31)),
         ),
         child: Text(
           '${nutrition.calories.toStringAsFixed(0)} kcal',
@@ -75,11 +75,11 @@ class CalorieDisplayWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 if (nutrition.protein != null)
-                  _macroChip('Protein', nutrition.protein!, AppColors.info),
+                  _macroChip('Protein', nutrition.protein!, AppColors.proteinColor),
                 if (nutrition.carbs != null)
-                  _macroChip('Carbs', nutrition.carbs!, AppColors.secondary),
+                  _macroChip('Carbs', nutrition.carbs!, AppColors.carbsColor),
                 if (nutrition.fat != null)
-                  _macroChip('Fat', nutrition.fat!, AppColors.error),
+                  _macroChip('Fat', nutrition.fat!, AppColors.fatColor),
               ],
             ),
           ],

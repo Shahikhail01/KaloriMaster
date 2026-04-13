@@ -1,0 +1,97 @@
+{
+  "folders": [
+    {
+      "path": ".",
+      "name": "KaloriMaster"
+    },
+    {
+      "path": "memory-bank",
+      "name": "📚 MEMORY BANK (START HERE)",
+      "index": 0
+    }
+  ],
+  "settings": {
+    "[markdown]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.formatOnSave": true,
+      "editor.wordWrap": "on",
+      "editor.minimap.enabled": false
+    },
+    "workbench.startupEditor": "readme",
+    "[dart]": {
+      "editor.formatOnSave": true,
+      "editor.defaultFormatter": "Dart-Code.dart-code"
+    },
+    "extensions.recommendations": [
+      "Dart-Code.dart-code",
+      "Dart-Code.flutter",
+      "esbenp.prettier-vscode",
+      "yzhang.markdown-all-in-one",
+      "ms-vscode.makefile-tools"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "KaloriMaster Android Debug",
+        "request": "launch",
+        "type": "dart",
+        "program": "lib/main.dart",
+        "args": [
+          "--target-platform",
+          "android-arm64"
+        ]
+      },
+      {
+        "name": "KaloriMaster iOS Debug",
+        "request": "launch",
+        "type": "dart",
+        "program": "lib/main.dart",
+        "args": [
+          "--target-platform",
+          "ios"
+        ]
+      }
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Flutter: Get Dependencies",
+        "type": "shell",
+        "command": "flutter",
+        "args": ["pub", "get"],
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      },
+      {
+        "label": "Flutter: Analyze",
+        "type": "shell",
+        "command": "flutter",
+        "args": ["analyze"],
+        "group": "build"
+      },
+      {
+        "label": "Flutter: Format",
+        "type": "shell",
+        "command": "flutter",
+        "args": ["format", "lib", "test"],
+        "group": "build"
+      },
+      {
+        "label": "Flutter: Test",
+        "type": "shell",
+        "command": "flutter",
+        "args": ["test"],
+        "group": {
+          "kind": "test",
+          "isDefault": true
+        }
+      }
+    ]
+  }
+}

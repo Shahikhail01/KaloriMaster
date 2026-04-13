@@ -18,6 +18,42 @@ class ScannerPage extends StatefulWidget {
 class _ScannerPageState extends State<ScannerPage> {
   final GlobalKey<CameraWidgetState> _cameraKey = GlobalKey();
 
+  List<Widget> _buildCornerAccents() {
+    const size = 22.0;
+    const thick = 3.0;
+    const color = AppColors.primary;
+    Widget corner(AlignmentGeometry align, BorderRadius br) => Align(
+          alignment: align,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              border: Border(
+                top: br == const BorderRadius.only(topLeft: Radius.circular(10)) || br == const BorderRadius.only(topRight: Radius.circular(10))
+                    ? const BorderSide(color: color, width: thick)
+                    : BorderSide.none,
+                bottom: br == const BorderRadius.only(bottomLeft: Radius.circular(10)) || br == const BorderRadius.only(bottomRight: Radius.circular(10))
+                    ? const BorderSide(color: color, width: thick)
+                    : BorderSide.none,
+                left: br == const BorderRadius.only(topLeft: Radius.circular(10)) || br == const BorderRadius.only(bottomLeft: Radius.circular(10))
+                    ? const BorderSide(color: color, width: thick)
+                    : BorderSide.none,
+                right: br == const BorderRadius.only(topRight: Radius.circular(10)) || br == const BorderRadius.only(bottomRight: Radius.circular(10))
+                    ? const BorderSide(color: color, width: thick)
+                    : BorderSide.none,
+              ),
+              borderRadius: br,
+            ),
+          ),
+        );
+    return [
+      corner(Alignment.topLeft, const BorderRadius.only(topLeft: Radius.circular(10))),
+      corner(Alignment.topRight, const BorderRadius.only(topRight: Radius.circular(10))),
+      corner(Alignment.bottomLeft, const BorderRadius.only(bottomLeft: Radius.circular(10))),
+      corner(Alignment.bottomRight, const BorderRadius.only(bottomRight: Radius.circular(10))),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<ScannerCubit, ScannerState>(
@@ -58,14 +94,39 @@ class _ScannerPageState extends State<ScannerPage> {
                 );
               },
             ),
-            // Scan frame overlay
+            // Scan frame overlay — glowing corner accent
             Center(
-              child: Container(
+              child: SizedBox(
                 width: 280,
                 height: 180,
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.primary, width: 2.5),
-                  borderRadius: BorderRadius.circular(12),
+                child: Stack(
+                  children: [
+                    // Glow container
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.3),
+                            blurRadius: 18,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Border frame
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.6),
+                          width: 1.5,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    // Corner accents
+                    ..._buildCornerAccents(),
+                  ],
                 ),
               ),
             ),

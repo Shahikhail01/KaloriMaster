@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class AnimatedLogo extends StatefulWidget {
@@ -11,21 +12,22 @@ class AnimatedLogo extends StatefulWidget {
 class _AnimatedLogoState extends State<AnimatedLogo>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _fadeAnimation;
+  late Animation<double> _scale;
+  late Animation<double> _fade;
+  late Animation<double> _glowFade;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
-    _scaleAnimation = Tween<double>(begin: 0.6, end: 1.0).animate(
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+    _scale = Tween<double>(begin: 0.5, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.6)),
+    _fade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.5, curve: Curves.easeIn)),
+    );
+    _glowFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.4, 1.0, curve: Curves.easeOut)),
     );
     _controller.forward();
   }
@@ -39,49 +41,55 @@ class _AnimatedLogoState extends State<AnimatedLogo>
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
-      opacity: _fadeAnimation,
+      opacity: _fade,
       child: ScaleTransition(
-        scale: _scaleAnimation,
+        scale: _scale,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withAlpha(80),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+            AnimatedBuilder(
+              animation: _glowFade,
+              builder: (context, child) => Container(
+                width: 112,
+                height: 112,
+                decoration: BoxDecoration(
+                  gradient: AppColors.primaryGradient,
+                  borderRadius: BorderRadius.circular(32),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.45 * _glowFade.value),
+                      blurRadius: 48,
+                      spreadRadius: 4,
+                    ),
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.25 * _glowFade.value),
+                      blurRadius: 80,
+                      spreadRadius: 8,
+                    ),
+                  ],
+                ),
+                child: child,
               ),
-              child: const Icon(
-                Icons.restaurant_menu,
-                size: 56,
-                color: Colors.white,
-              ),
+              child: const Icon(Icons.restaurant_menu_rounded, size: 58, color: AppColors.onPrimary),
             ),
-            const SizedBox(height: 20),
-            const Text(
+            const SizedBox(height: 28),
+            Text(
               'KaloriMaster',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
+              style: GoogleFonts.poppins(
+                fontSize: 30,
+                fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
                 letterSpacing: 0.5,
               ),
             ),
-            const SizedBox(height: 6),
-            const Text(
+            const SizedBox(height: 8),
+            Text(
               'Scan. Identify. Track.',
-              style: TextStyle(
+              style: GoogleFonts.poppins(
                 fontSize: 14,
+                fontWeight: FontWeight.w400,
                 color: AppColors.textSecondary,
-                letterSpacing: 1.2,
+                letterSpacing: 1.5,
               ),
             ),
           ],

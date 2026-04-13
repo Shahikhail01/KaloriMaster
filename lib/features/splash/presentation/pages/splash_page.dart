@@ -33,12 +33,13 @@ class _SplashPageState extends State<SplashPage> {
           context.go(AppRoutes.home);
         }
       },
-      child: const Scaffold(
-        backgroundColor: AppColors.background,
-        body: const Center(
-          child: AnimatedLogo(),
+      child: Scaffold(
+        body: Container(
+          decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+          child: const Center(child: AnimatedLogo()),
         ),
       ),
     );
   }
 }
+

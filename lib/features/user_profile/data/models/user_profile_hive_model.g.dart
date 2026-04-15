@@ -24,15 +24,16 @@ class UserProfileHiveModelAdapter extends TypeAdapter<UserProfileHiveModel> {
       gender: fields[4] as String?,
       activityLevelIndex: fields[5] as int?,
       goalIndex: fields[6] as int?,
-      createdAt: fields[7] as DateTime?,
-      updatedAt: fields[8] as DateTime?,
+      healthFocusIndex: fields[7] as int?,
+      createdAt: fields[8] as DateTime?,
+      updatedAt: fields[9] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserProfileHiveModel obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -48,8 +49,10 @@ class UserProfileHiveModelAdapter extends TypeAdapter<UserProfileHiveModel> {
       ..writeByte(6)
       ..write(obj.goalIndex)
       ..writeByte(7)
-      ..write(obj.createdAt)
+      ..write(obj.healthFocusIndex)
       ..writeByte(8)
+      ..write(obj.createdAt)
+      ..writeByte(9)
       ..write(obj.updatedAt);
   }
 

@@ -48,9 +48,7 @@ class _ScanButtonState extends State<ScanButton>
               boxShadow: [
                 BoxShadow(
                   color: AppColors.primary.withAlpha(
-                    widget.isScanning
-                        ? (80 + (_pulse.value * 80)).toInt()
-                        : 80,
+                    widget.isScanning ? (80 + (_pulse.value * 80)).toInt() : 80,
                   ),
                   blurRadius: widget.isScanning ? 20 + _pulse.value * 10 : 16,
                   spreadRadius: widget.isScanning ? _pulse.value * 4 : 0,

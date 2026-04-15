@@ -2,10 +2,12 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
-import 'package:hive/hive.dart';
+import 'package:google_sign_in/google_sign_in.dart' as g_sign_in;
+import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/api_constants.dart';
+import '../core/constants/auth_constants.dart';
 import '../core/services/permissions_service.dart';
 import '../core/services/shared_prefs_service.dart';
 import '../core/utils/network_info.dart';
@@ -42,6 +44,18 @@ import '../features/scan_history/data/repositories/scan_history_repository_impl.
 import '../features/scan_history/domain/repositories/scan_history_repository.dart';
 import '../features/scan_history/presentation/bloc/scan_history_cubit.dart';
 
+import '../features/meal_log/data/repositories/meal_log_repository_impl.dart';
+import '../features/meal_log/domain/repositories/meal_log_repository.dart';
+import '../features/meal_log/presentation/bloc/meal_log_cubit.dart';
+
+import '../features/discovery/domain/services/health_grading_service.dart';
+import '../features/discovery/data/datasources/discovery_local_datasource.dart';
+import '../features/discovery/data/repositories/discovery_repository_impl.dart';
+import '../features/discovery/domain/repositories/discovery_repository.dart';
+import '../features/discovery/domain/usecases/discovery_usecases.dart';
+import '../features/discovery/presentation/bloc/discovery_cubit.dart';
+
+
 final sl = GetIt.instance;
 
 Future<void> configureDependencies() async {
@@ -49,6 +63,13 @@ Future<void> configureDependencies() async {
   final prefs = await SharedPreferences.getInstance();
   sl.registerLazySingleton<SharedPreferences>(() => prefs);
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
+
+  // Google Sign In 7.2.0+ uses a singleton and needs initialization
+  final googleSignIn = g_sign_in.GoogleSignIn.instance;
+  await googleSignIn.initialize(
+    clientId: AuthConstants.googleWebClientId,
+  );
+  sl.registerLazySingleton<g_sign_in.GoogleSignIn>(() => googleSignIn);
   sl.registerLazySingleton<Connectivity>(() => Connectivity());
   sl.registerLazySingleton<Dio>(() {
     final dio = Dio(BaseOptions(
@@ -65,7 +86,7 @@ Future<void> configureDependencies() async {
 
   // Auth
   sl.registerLazySingleton<FirebaseAuthDataSource>(
-    () => FirebaseAuthDataSourceImpl(sl()),
+    () => FirebaseAuthDataSourceImpl(sl(), sl()),
   );
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(sl()),
@@ -77,7 +98,7 @@ Future<void> configureDependencies() async {
     () => MenuRemoteDataSourceImpl(sl()),
   );
   sl.registerLazySingleton<MenuLocalDataSource>(
-    () => MenuLocalDataSourceImpl(sl()),
+    () => MenuLocalDataSourceImpl(Hive),
   );
   sl.registerLazySingleton<MenuRepository>(
     () => MenuRepositoryImpl(sl(), sl()),
@@ -86,14 +107,15 @@ Future<void> configureDependencies() async {
   sl.registerFactory(() => ScannerCubit(sl()));
 
   // Calorie Lookup
+  sl.registerLazySingleton<HealthGradingService>(() => HealthGradingService());
   sl.registerLazySingleton<NutritionRemoteDataSource>(
     () => NutritionRemoteDataSourceImpl(sl()),
   );
   sl.registerLazySingleton<NutritionLocalDataSource>(
-    () => NutritionLocalDataSourceImpl(sl()),
+    () => NutritionLocalDataSourceImpl(Hive),
   );
   sl.registerLazySingleton<NutritionRepository>(
-    () => NutritionRepositoryImpl(sl(), sl(), sl()),
+    () => NutritionRepositoryImpl(sl(), sl(), sl(), sl(), sl()),
   );
   sl.registerLazySingleton(() => GetNutritionInfoUseCase(sl()));
   sl.registerLazySingleton(() => GetNutritionBatchUseCase(sl()));
@@ -119,10 +141,19 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton(() => SaveUserProfileUseCase(sl()));
   sl.registerLazySingleton(() => IsProfileCompleteUseCase(sl()));
   sl.registerFactory(() => UserProfileCubit(
-    getUserProfile: sl(),
-    saveUserProfile: sl(),
-    isProfileComplete: sl(),
-  ));
+        getUserProfile: sl(),
+        saveUserProfile: sl(),
+        isProfileComplete: sl(),
+      ));
+
+  // Meal Log
+  sl.registerLazySingleton<MealLogLocalDataSource>(
+    () => MealLogLocalDataSourceImpl(Hive),
+  );
+  sl.registerLazySingleton<MealLogRepository>(
+    () => MealLogRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerFactory(() => MealLogCubit(repository: sl()));
 
   // Scan History
   sl.registerLazySingleton<ScanHistoryLocalDataSource>(
@@ -132,6 +163,31 @@ Future<void> configureDependencies() async {
     () => ScanHistoryRepositoryImpl(localDataSource: sl()),
   );
   sl.registerFactory(() => ScanHistoryCubit(repository: sl()));
+
+  // Discovery
+  sl.registerLazySingleton<DiscoveryLocalDataSource>(
+    () => DiscoveryLocalDataSourceImpl(),
+  );
+  sl.registerLazySingleton<DiscoveryRepository>(
+    () => DiscoveryRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => GetSavedMealsUseCase(sl()));
+  sl.registerLazySingleton(() => GetSavedRestaurantsUseCase(sl()));
+  sl.registerLazySingleton(() => SaveMealUseCase(sl()));
+  sl.registerLazySingleton(() => SaveRestaurantUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteMealUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteRestaurantUseCase(sl()));
+
+  sl.registerFactory(() => DiscoveryCubit(
+        getSavedMeals: sl(),
+        getSavedRestaurants: sl(),
+        saveMeal: sl(),
+        saveRestaurant: sl(),
+        deleteMeal: sl(),
+        deleteRestaurant: sl(),
+        scanHistoryRepository: sl(),
+        mealLogRepository: sl(),
+      ));
 }
 
 /// Auth-free version for web/testing — skips Firebase entirely.
@@ -158,7 +214,7 @@ Future<void> configureDependenciesForTesting() async {
     () => MenuRemoteDataSourceImpl(sl()),
   );
   sl.registerLazySingleton<MenuLocalDataSource>(
-    () => MenuLocalDataSourceImpl(sl()),
+    () => MenuLocalDataSourceImpl(Hive),
   );
   sl.registerLazySingleton<MenuRepository>(
     () => MenuRepositoryImpl(sl(), sl()),
@@ -167,14 +223,15 @@ Future<void> configureDependenciesForTesting() async {
   sl.registerFactory(() => ScannerCubit(sl()));
 
   // Calorie Lookup
+  sl.registerLazySingleton<HealthGradingService>(() => HealthGradingService());
   sl.registerLazySingleton<NutritionRemoteDataSource>(
     () => NutritionRemoteDataSourceImpl(sl()),
   );
   sl.registerLazySingleton<NutritionLocalDataSource>(
-    () => NutritionLocalDataSourceImpl(sl()),
+    () => NutritionLocalDataSourceImpl(Hive),
   );
   sl.registerLazySingleton<NutritionRepository>(
-    () => NutritionRepositoryImpl(sl(), sl(), sl()),
+    () => NutritionRepositoryImpl(sl(), sl(), sl(), sl(), sl()),
   );
   sl.registerLazySingleton(() => GetNutritionInfoUseCase(sl()));
   sl.registerLazySingleton(() => GetNutritionBatchUseCase(sl()));
@@ -200,10 +257,19 @@ Future<void> configureDependenciesForTesting() async {
   sl.registerLazySingleton(() => SaveUserProfileUseCase(sl()));
   sl.registerLazySingleton(() => IsProfileCompleteUseCase(sl()));
   sl.registerFactory(() => UserProfileCubit(
-    getUserProfile: sl(),
-    saveUserProfile: sl(),
-    isProfileComplete: sl(),
-  ));
+        getUserProfile: sl(),
+        saveUserProfile: sl(),
+        isProfileComplete: sl(),
+      ));
+
+  // Meal Log
+  sl.registerLazySingleton<MealLogLocalDataSource>(
+    () => MealLogLocalDataSourceImpl(Hive),
+  );
+  sl.registerLazySingleton<MealLogRepository>(
+    () => MealLogRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerFactory(() => MealLogCubit(repository: sl()));
 
   // Scan History
   sl.registerLazySingleton<ScanHistoryLocalDataSource>(
@@ -213,4 +279,29 @@ Future<void> configureDependenciesForTesting() async {
     () => ScanHistoryRepositoryImpl(localDataSource: sl()),
   );
   sl.registerFactory(() => ScanHistoryCubit(repository: sl()));
+
+  // Discovery
+  sl.registerLazySingleton<DiscoveryLocalDataSource>(
+    () => DiscoveryLocalDataSourceImpl(),
+  );
+  sl.registerLazySingleton<DiscoveryRepository>(
+    () => DiscoveryRepositoryImpl(localDataSource: sl()),
+  );
+  sl.registerLazySingleton(() => GetSavedMealsUseCase(sl()));
+  sl.registerLazySingleton(() => GetSavedRestaurantsUseCase(sl()));
+  sl.registerLazySingleton(() => SaveMealUseCase(sl()));
+  sl.registerLazySingleton(() => SaveRestaurantUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteMealUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteRestaurantUseCase(sl()));
+
+  sl.registerFactory(() => DiscoveryCubit(
+        getSavedMeals: sl(),
+        getSavedRestaurants: sl(),
+        saveMeal: sl(),
+        saveRestaurant: sl(),
+        deleteMeal: sl(),
+        deleteRestaurant: sl(),
+        scanHistoryRepository: sl(),
+        mealLogRepository: sl(),
+      ));
 }

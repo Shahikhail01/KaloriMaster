@@ -1,4 +1,4 @@
-package com.kalorimaster.kalori_master
+package com.shahisoft.debug.kalorimaster
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_ce/hive.dart';
 import '../models/nutrition_info_model.dart';
 
 abstract class NutritionLocalDataSource {
@@ -8,29 +8,26 @@ abstract class NutritionLocalDataSource {
 }
 
 class NutritionLocalDataSourceImpl implements NutritionLocalDataSource {
-  static const String _key = 'cached_nutrition';
-  final SharedPreferences _prefs;
+  static const String _boxName = 'nutrition_box';
+  final HiveInterface _hive;
 
-  NutritionLocalDataSourceImpl(this._prefs);
+  NutritionLocalDataSourceImpl(this._hive);
+
+  Future<Box<String>> _getBox() async {
+    return await _hive.openBox<String>(_boxName);
+  }
 
   @override
   Future<NutritionInfoModel?> getCachedNutrition(String foodName) async {
-    final jsonStr = _prefs.getString(_key);
+    final box = await _getBox();
+    final jsonStr = box.get(foodName.toLowerCase());
     if (jsonStr == null) return null;
-    final Map<String, dynamic> map =
-        json.decode(jsonStr) as Map<String, dynamic>;
-    final entry = map[foodName.toLowerCase()];
-    if (entry == null) return null;
-    return NutritionInfoModel.fromJson(entry as Map<String, dynamic>);
+    return NutritionInfoModel.fromJson(json.decode(jsonStr) as Map<String, dynamic>);
   }
 
   @override
   Future<void> cacheNutrition(NutritionInfoModel info) async {
-    final jsonStr = _prefs.getString(_key);
-    final Map<String, dynamic> map = jsonStr != null
-        ? json.decode(jsonStr) as Map<String, dynamic>
-        : {};
-    map[info.foodName.toLowerCase()] = info.toJson();
-    await _prefs.setString(_key, json.encode(map));
+    final box = await _getBox();
+    await box.put(info.foodName.toLowerCase(), json.encode(info.toJson()));
   }
 }

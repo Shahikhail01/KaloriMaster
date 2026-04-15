@@ -41,7 +41,9 @@ class PermissionCard extends StatelessWidget {
             ),
             child: Icon(
               Icons.camera_alt,
-              color: permission.isGranted ? AppColors.primary : AppColors.textSecondary,
+              color: permission.isGranted
+                  ? AppColors.primary
+                  : AppColors.textSecondary,
               size: 28,
             ),
           ),
@@ -63,7 +65,8 @@ class PermissionCard extends StatelessWidget {
                     if (permission.isRequired) ...[
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: AppColors.secondary.withAlpha(30),
                           borderRadius: BorderRadius.circular(4),
@@ -93,8 +96,11 @@ class PermissionCard extends StatelessWidget {
           ),
           const SizedBox(width: AppConstants.spacingS),
           Icon(
-            permission.isGranted ? Icons.check_circle : Icons.radio_button_unchecked,
-            color: permission.isGranted ? AppColors.primary : AppColors.textHint,
+            permission.isGranted
+                ? Icons.check_circle
+                : Icons.radio_button_unchecked,
+            color:
+                permission.isGranted ? AppColors.primary : AppColors.textHint,
             size: 24,
           ),
         ],

@@ -160,8 +160,8 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
     final words = cleaned.split(RegExp(r'\s+'));
     final lettersOnly = cleaned.replaceAll(RegExp(r'[^A-Za-z]'), '');
     final uppercaseOnly = cleaned.replaceAll(RegExp(r'[^A-Z]'), '');
-    final isMostlyUpper =
-        lettersOnly.isNotEmpty && uppercaseOnly.length >= lettersOnly.length * 0.8;
+    final isMostlyUpper = lettersOnly.isNotEmpty &&
+        uppercaseOnly.length >= lettersOnly.length * 0.8;
 
     return isMostlyUpper && words.length <= 4;
   }
@@ -202,8 +202,8 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
   }
 
   (double, int)? _extractTrailingPrice(String line) {
-    final dashMatch = RegExp(r'^(.*?)(?:\s[-–]\s)(\d{1,3}(?:\.\d{1,2})?)$')
-        .firstMatch(line);
+    final dashMatch =
+        RegExp(r'^(.*?)(?:\s[-–]\s)(\d{1,3}(?:\.\d{1,2})?)$').firstMatch(line);
     if (dashMatch != null) {
       final price = double.tryParse(dashMatch.group(2)!);
       if (price != null) {

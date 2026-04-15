@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/scan_history.dart';
 import '../../domain/repositories/scan_history_repository.dart';
@@ -89,10 +89,9 @@ class ScanHistoryRepositoryImpl implements ScanHistoryRepository {
         (failure) => Left(failure),
         (scans) {
           final filtered = scans
-              .where((scan) =>
-                  scan.restaurantName
-                      .toLowerCase()
-                      .contains(restaurantName.toLowerCase()))
+              .where((scan) => scan.restaurantName
+                  .toLowerCase()
+                  .contains(restaurantName.toLowerCase()))
               .toList();
           return Right(filtered);
         },

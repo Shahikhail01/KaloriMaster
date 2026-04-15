@@ -19,15 +19,20 @@ class _AnimatedLogoState extends State<AnimatedLogo>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+    _controller = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 1200));
     _scale = Tween<double>(begin: 0.5, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
     );
     _fade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.5, curve: Curves.easeIn)),
+      CurvedAnimation(
+          parent: _controller,
+          curve: const Interval(0.0, 0.5, curve: Curves.easeIn)),
     );
     _glowFade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.4, 1.0, curve: Curves.easeOut)),
+      CurvedAnimation(
+          parent: _controller,
+          curve: const Interval(0.4, 1.0, curve: Curves.easeOut)),
     );
     _controller.forward();
   }
@@ -57,12 +62,14 @@ class _AnimatedLogoState extends State<AnimatedLogo>
                   borderRadius: BorderRadius.circular(32),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.45 * _glowFade.value),
+                      color: AppColors.primary
+                          .withValues(alpha: 0.45 * _glowFade.value),
                       blurRadius: 48,
                       spreadRadius: 4,
                     ),
                     BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.25 * _glowFade.value),
+                      color: AppColors.primary
+                          .withValues(alpha: 0.25 * _glowFade.value),
                       blurRadius: 80,
                       spreadRadius: 8,
                     ),
@@ -70,7 +77,8 @@ class _AnimatedLogoState extends State<AnimatedLogo>
                 ),
                 child: child,
               ),
-              child: const Icon(Icons.restaurant_menu_rounded, size: 58, color: AppColors.onPrimary),
+              child: const Icon(Icons.restaurant_menu_rounded,
+                  size: 58, color: AppColors.onPrimary),
             ),
             const SizedBox(height: 28),
             Text(

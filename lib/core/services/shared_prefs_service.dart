@@ -13,7 +13,8 @@ class SharedPrefsService {
   Future<void> setOnboardingDone() => _prefs.setBool(_keyOnboardingDone, true);
 
   bool get isPermissionsDone => _prefs.getBool(_keyPermissionsDone) ?? false;
-  Future<void> setPermissionsDone() => _prefs.setBool(_keyPermissionsDone, true);
+  Future<void> setPermissionsDone() =>
+      _prefs.setBool(_keyPermissionsDone, true);
 
   String? get userId => _prefs.getString(_keyUserId);
   Future<void> setUserId(String id) => _prefs.setString(_keyUserId, id);

@@ -7,10 +7,13 @@ import '../../../../core/theme/app_colors.dart';
 class AddToMealLogDialog extends StatefulWidget {
   final NutritionInfo nutrition;
   final MealLogCubit mealLogCubit;
+  final String? restaurantName;
 
-  const AddToMealLogDialog({super.key, 
+  const AddToMealLogDialog({
+    super.key,
     required this.nutrition,
     required this.mealLogCubit,
+    this.restaurantName,
   });
 
   @override
@@ -43,7 +46,8 @@ class _AddToMealLogDialogState extends State<AddToMealLogDialog> {
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: 'Meal Category',
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -84,29 +88,25 @@ class _AddToMealLogDialogState extends State<AddToMealLogDialog> {
                       label: '½',
                       multiplier: 0.5,
                       current: _portionMultiplier,
-                      onTap: () =>
-                          setState(() => _portionMultiplier = 0.5),
+                      onTap: () => setState(() => _portionMultiplier = 0.5),
                     ),
                     _PortionButton(
                       label: '1×',
                       multiplier: 1.0,
                       current: _portionMultiplier,
-                      onTap: () =>
-                          setState(() => _portionMultiplier = 1.0),
+                      onTap: () => setState(() => _portionMultiplier = 1.0),
                     ),
                     _PortionButton(
                       label: '1.5×',
                       multiplier: 1.5,
                       current: _portionMultiplier,
-                      onTap: () =>
-                          setState(() => _portionMultiplier = 1.5),
+                      onTap: () => setState(() => _portionMultiplier = 1.5),
                     ),
                     _PortionButton(
                       label: '2×',
                       multiplier: 2.0,
                       current: _portionMultiplier,
-                      onTap: () =>
-                          setState(() => _portionMultiplier = 2.0),
+                      onTap: () => setState(() => _portionMultiplier = 2.0),
                     ),
                   ],
                 ),
@@ -148,6 +148,8 @@ class _AddToMealLogDialogState extends State<AddToMealLogDialog> {
       fat: widget.nutrition.fat != null
           ? widget.nutrition.fat! * _portionMultiplier
           : null,
+      restaurantName: widget.restaurantName,
+      healthGrade: widget.nutrition.healthGrade,
     );
 
     if (mounted) {
@@ -184,14 +186,10 @@ class _PortionButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary
-              : AppColors.surfaceVariant,
+          color: isSelected ? AppColors.primary : AppColors.surfaceVariant,
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : AppColors.border,
+            color: isSelected ? AppColors.primary : AppColors.border,
           ),
         ),
         child: Text(
@@ -296,7 +294,10 @@ class _NutritionTile extends StatelessWidget {
           ),
           Text(
             '$value$unit',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textPrimary),
+            style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                color: AppColors.textPrimary),
           ),
         ],
       ),

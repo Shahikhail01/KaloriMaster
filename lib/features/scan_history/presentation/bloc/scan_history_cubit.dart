@@ -10,7 +10,8 @@ part 'scan_history_state.dart';
 class ScanHistoryCubit extends Cubit<ScanHistoryState> {
   final ScanHistoryRepository repository;
 
-  ScanHistoryCubit({required this.repository}) : super(const ScanHistoryInitial());
+  ScanHistoryCubit({required this.repository})
+      : super(const ScanHistoryInitial());
 
   /// Load all scan history
   Future<void> loadAllScans() async {

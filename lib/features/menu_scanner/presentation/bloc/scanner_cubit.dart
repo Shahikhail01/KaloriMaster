@@ -11,10 +11,21 @@ class ScannerCubit extends Cubit<ScannerState> {
 
   void cameraReady() => emit(ScannerCameraReady());
 
-  /// Camera capture path — currently stubbed (use gallery instead on web).
+  /// Scan captured image from camera
   Future<void> scanImage(String imagePath) async {
-    emit(ScannerError(
-        'Camera capture is not available on web. Please use the gallery button.'));
+    emit(ScannerScanning());
+    try {
+      final XFile file = XFile(imagePath);
+      final bytes = await file.readAsBytes();
+      final result = await _scanMenuUseCase(ScanMenuParams(bytes));
+
+      result.fold(
+        (failure) => emit(ScannerError(failure.message)),
+        (menu) => emit(ScannerSuccess(menu)),
+      );
+    } catch (e) {
+      emit(ScannerError('Failed to process image: $e'));
+    }
   }
 
   /// Pick from device gallery / file picker and run OCR via Cloud Vision API.

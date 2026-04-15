@@ -75,7 +75,8 @@ class CalorieDisplayWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 if (nutrition.protein != null)
-                  _macroChip('Protein', nutrition.protein!, AppColors.proteinColor),
+                  _macroChip(
+                      'Protein', nutrition.protein!, AppColors.proteinColor),
                 if (nutrition.carbs != null)
                   _macroChip('Carbs', nutrition.carbs!, AppColors.carbsColor),
                 if (nutrition.fat != null)
@@ -97,8 +98,8 @@ class CalorieDisplayWidget extends StatelessWidget {
               fontSize: 16, fontWeight: FontWeight.bold, color: color),
         ),
         Text(label,
-            style: const TextStyle(
-                fontSize: 12, color: AppColors.textSecondary)),
+            style:
+                const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
       ],
     );
   }

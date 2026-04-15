@@ -25,13 +25,15 @@ class MealEntryHiveModelAdapter extends TypeAdapter<MealEntryHiveModel> {
       fat: fields[5] as double?,
       portionMultiplier: fields[6] as double,
       addedAt: fields[7] as DateTime,
+      restaurantName: fields[8] as String?,
+      healthGrade: fields[9] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, MealEntryHiveModel obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -47,7 +49,11 @@ class MealEntryHiveModelAdapter extends TypeAdapter<MealEntryHiveModel> {
       ..writeByte(6)
       ..write(obj.portionMultiplier)
       ..writeByte(7)
-      ..write(obj.addedAt);
+      ..write(obj.addedAt)
+      ..writeByte(8)
+      ..write(obj.restaurantName)
+      ..writeByte(9)
+      ..write(obj.healthGrade);
   }
 
   @override

@@ -38,13 +38,12 @@ class MealLogCubit extends Cubit<MealLogState> {
     emit(const MealLogLoading());
     final endDate = startDate.add(const Duration(days: 7));
 
-    final result =
-        await repository.getMealLogsForDateRange(startDate, endDate);
+    final result = await repository.getMealLogsForDateRange(startDate, endDate);
 
     result.fold(
       (failure) => emit(MealLogError(failure.toString())),
-      (mealsForWeek) =>
-          emit(MealLogWeekLoaded(mealsForWeek: mealsForWeek, startDate: startDate)),
+      (mealsForWeek) => emit(
+          MealLogWeekLoaded(mealsForWeek: mealsForWeek, startDate: startDate)),
     );
   }
 
@@ -56,6 +55,8 @@ class MealLogCubit extends Cubit<MealLogState> {
     double? protein,
     double? carbs,
     double? fat,
+    String? restaurantName,
+    String? healthGrade,
   }) async {
     final entry = MealEntry(
       id: _uuid.v4(),
@@ -65,6 +66,8 @@ class MealLogCubit extends Cubit<MealLogState> {
       carbs: carbs,
       fat: fat,
       addedAt: DateTime.now(),
+      restaurantName: restaurantName,
+      healthGrade: healthGrade,
     );
 
     final result = await repository.addMealEntry(category, entry);
@@ -108,8 +111,7 @@ class MealLogCubit extends Cubit<MealLogState> {
       (mealLog) {
         if (mealLog != null) {
           final categoryData = mealLog.getMealCategory(category);
-          final entry =
-              categoryData.entries.firstWhere((e) => e.id == entryId);
+          final entry = categoryData.entries.firstWhere((e) => e.id == entryId);
           final updated = entry.copyWith(portionMultiplier: newMultiplier);
 
           repository.updateMealEntry(date, category, entryId, updated).then(
@@ -136,6 +138,5 @@ class MealLogCubit extends Cubit<MealLogState> {
   }
 
   /// Get list of meal categories
-  List<String> getMealCategories() =>
-      _mealCategories.split(',');
+  List<String> getMealCategories() => _mealCategories.split(',');
 }

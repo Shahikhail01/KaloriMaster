@@ -49,13 +49,16 @@ class _AuthPageState extends State<AuthPage> {
                         decoration: BoxDecoration(
                           gradient: AppColors.primaryGradient,
                           borderRadius: BorderRadius.circular(28),
-                          boxShadow: AppColors.primaryGlow(radius: 48, opacity: 0.5),
+                          boxShadow:
+                              AppColors.primaryGlow(radius: 48, opacity: 0.5),
                         ),
-                        child: const Icon(Icons.restaurant_menu_rounded, size: 50, color: AppColors.onPrimary),
+                        child: const Icon(Icons.restaurant_menu_rounded,
+                            size: 50, color: AppColors.onPrimary),
                       ),
                       const SizedBox(height: AppConstants.spacingL),
                       ShaderMask(
-                        shaderCallback: (bounds) => AppColors.brandGradient.createShader(bounds),
+                        shaderCallback: (bounds) =>
+                            AppColors.brandGradient.createShader(bounds),
                         child: Text(
                           'KaloriMaster',
                           style: GoogleFonts.poppins(
@@ -82,15 +85,19 @@ class _AuthPageState extends State<AuthPage> {
 
                 // ── Feature pills ───────────────────────────────
                 const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppConstants.spacingL),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: AppConstants.spacingL),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _FeaturePill(icon: Icons.camera_alt_rounded, label: 'Scan'),
+                      _FeaturePill(
+                          icon: Icons.camera_alt_rounded, label: 'Scan'),
                       SizedBox(width: 12),
-                      _FeaturePill(icon: Icons.auto_graph_rounded, label: 'Analyse'),
+                      _FeaturePill(
+                          icon: Icons.auto_graph_rounded, label: 'Analyse'),
                       SizedBox(width: 12),
-                      _FeaturePill(icon: Icons.track_changes_rounded, label: 'Track'),
+                      _FeaturePill(
+                          icon: Icons.track_changes_rounded, label: 'Track'),
                     ],
                   ),
                 ),
@@ -99,13 +106,17 @@ class _AuthPageState extends State<AuthPage> {
                 Container(
                   margin: const EdgeInsets.only(top: AppConstants.spacingXl),
                   padding: const EdgeInsets.fromLTRB(
-                    AppConstants.spacingL, AppConstants.spacingXl,
-                    AppConstants.spacingL, AppConstants.spacingXl,
+                    AppConstants.spacingL,
+                    AppConstants.spacingXl,
+                    AppConstants.spacingL,
+                    AppConstants.spacingXl,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.surface.withValues(alpha: 0.85),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-                    border: const Border(top: BorderSide(color: AppColors.border)),
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(32)),
+                    border:
+                        const Border(top: BorderSide(color: AppColors.border)),
                   ),
                   child: Column(
                     children: [
@@ -116,18 +127,23 @@ class _AuthPageState extends State<AuthPage> {
                           decoration: BoxDecoration(
                             gradient: AppColors.primaryGradient,
                             borderRadius: BorderRadius.circular(14),
-                            boxShadow: AppColors.primaryGlow(radius: 20, opacity: 0.35),
+                            boxShadow: AppColors.primaryGlow(
+                                radius: 20, opacity: 0.35),
                           ),
                           child: FilledButton(
                             style: FilledButton.styleFrom(
                               backgroundColor: Colors.transparent,
                               shadowColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14)),
                             ),
                             onPressed: () => context.go(AppRoutes.login),
                             child: Text(
                               'Sign In',
-                              style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.onPrimary),
+                              style: GoogleFonts.poppins(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.onPrimary),
                             ),
                           ),
                         ),
@@ -145,7 +161,8 @@ class _AuthPageState extends State<AuthPage> {
                       Text(
                         'By continuing you agree to our Terms & Privacy Policy.',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textHint),
+                        style: GoogleFonts.poppins(
+                            fontSize: 11, color: AppColors.textHint),
                       ),
                     ],
                   ),
@@ -180,7 +197,10 @@ class _FeaturePill extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+            style: GoogleFonts.poppins(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary),
           ),
         ],
       ),

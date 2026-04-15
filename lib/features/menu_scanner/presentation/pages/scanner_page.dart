@@ -29,16 +29,36 @@ class _ScannerPageState extends State<ScannerPage> {
             height: size,
             decoration: BoxDecoration(
               border: Border(
-                top: br == const BorderRadius.only(topLeft: Radius.circular(10)) || br == const BorderRadius.only(topRight: Radius.circular(10))
+                top: br ==
+                            const BorderRadius.only(
+                                topLeft: Radius.circular(10)) ||
+                        br ==
+                            const BorderRadius.only(
+                                topRight: Radius.circular(10))
                     ? const BorderSide(color: color, width: thick)
                     : BorderSide.none,
-                bottom: br == const BorderRadius.only(bottomLeft: Radius.circular(10)) || br == const BorderRadius.only(bottomRight: Radius.circular(10))
+                bottom: br ==
+                            const BorderRadius.only(
+                                bottomLeft: Radius.circular(10)) ||
+                        br ==
+                            const BorderRadius.only(
+                                bottomRight: Radius.circular(10))
                     ? const BorderSide(color: color, width: thick)
                     : BorderSide.none,
-                left: br == const BorderRadius.only(topLeft: Radius.circular(10)) || br == const BorderRadius.only(bottomLeft: Radius.circular(10))
+                left: br ==
+                            const BorderRadius.only(
+                                topLeft: Radius.circular(10)) ||
+                        br ==
+                            const BorderRadius.only(
+                                bottomLeft: Radius.circular(10))
                     ? const BorderSide(color: color, width: thick)
                     : BorderSide.none,
-                right: br == const BorderRadius.only(topRight: Radius.circular(10)) || br == const BorderRadius.only(bottomRight: Radius.circular(10))
+                right: br ==
+                            const BorderRadius.only(
+                                topRight: Radius.circular(10)) ||
+                        br ==
+                            const BorderRadius.only(
+                                bottomRight: Radius.circular(10))
                     ? const BorderSide(color: color, width: thick)
                     : BorderSide.none,
               ),
@@ -47,10 +67,14 @@ class _ScannerPageState extends State<ScannerPage> {
           ),
         );
     return [
-      corner(Alignment.topLeft, const BorderRadius.only(topLeft: Radius.circular(10))),
-      corner(Alignment.topRight, const BorderRadius.only(topRight: Radius.circular(10))),
-      corner(Alignment.bottomLeft, const BorderRadius.only(bottomLeft: Radius.circular(10))),
-      corner(Alignment.bottomRight, const BorderRadius.only(bottomRight: Radius.circular(10))),
+      corner(Alignment.topLeft,
+          const BorderRadius.only(topLeft: Radius.circular(10))),
+      corner(Alignment.topRight,
+          const BorderRadius.only(topRight: Radius.circular(10))),
+      corner(Alignment.bottomLeft,
+          const BorderRadius.only(bottomLeft: Radius.circular(10))),
+      corner(Alignment.bottomRight,
+          const BorderRadius.only(bottomRight: Radius.circular(10))),
     ];
   }
 
@@ -173,8 +197,7 @@ class _ScannerPageState extends State<ScannerPage> {
                               // Camera capture button
                               ScanButton(
                                 isScanning: isScanning,
-                                onTap: () =>
-                                    _cameraKey.currentState?.capture(),
+                                onTap: () => _cameraKey.currentState?.capture(),
                               ),
                             ],
                           ),
@@ -206,9 +229,7 @@ class _GalleryButton extends StatelessWidget {
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: isScanning
-              ? Colors.white24
-              : Colors.white.withAlpha(30),
+          color: isScanning ? Colors.white24 : Colors.white.withAlpha(30),
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white54, width: 2),
         ),
@@ -221,5 +242,3 @@ class _GalleryButton extends StatelessWidget {
     );
   }
 }
-
-

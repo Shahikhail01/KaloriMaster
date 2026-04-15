@@ -24,45 +24,45 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('KaloriMaster'),
-        ),
-        body: BlocBuilder<MenuDisplayCubit, MenuDisplayState>(
-          builder: (context, state) {
-            if (state is MenuDisplayLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('KaloriMaster'),
+      ),
+      body: BlocBuilder<MenuDisplayCubit, MenuDisplayState>(
+        builder: (context, state) {
+          if (state is MenuDisplayLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-            if (state is MenuDisplayError) {
-              return Center(
-                child: Text(state.message,
-                    style: const TextStyle(color: AppColors.error)),
-              );
-            }
+          if (state is MenuDisplayError) {
+            return Center(
+              child: Text(state.message,
+                  style: const TextStyle(color: AppColors.error)),
+            );
+          }
 
-            if (state is MenuDisplayLoaded && state.menus.isNotEmpty) {
-              return ListView(
-                padding: const EdgeInsets.only(bottom: 100),
-                children: [
-                  _sectionHeader('Recent Scans'),
-                  ...state.menus.map((menu) {
-                    return _menuTile(context, menu);
-                  }),
-                ],
-              );
-            }
+          if (state is MenuDisplayLoaded && state.menus.isNotEmpty) {
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 100),
+              children: [
+                _sectionHeader('Recent Scans'),
+                ...state.menus.map((menu) {
+                  return _menuTile(context, menu);
+                }),
+              ],
+            );
+          }
 
-            return _emptyState();
-          },
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => context.push(AppRoutes.scanner),
-          backgroundColor: AppColors.primary,
-          icon: const Icon(Icons.camera_alt, color: Colors.white),
-          label: const Text('Scan Menu',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        ),
+          return _emptyState();
+        },
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push(AppRoutes.scanner),
+        backgroundColor: AppColors.primary,
+        icon: const Icon(Icons.camera_alt, color: Colors.white),
+        label: const Text('Scan Menu',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+      ),
     );
   }
 

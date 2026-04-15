@@ -20,6 +20,15 @@ enum Goal {
   const Goal(this.calorieMultiplier);
 }
 
+enum HealthFocus {
+  weightLoss,
+  muscleGain,
+  lowSodium,
+  lowSugar,
+  keto,
+  balanced,
+}
+
 /// User profile entity - immutable, SOLID-compliant
 /// Stores user biometrics and fitness goals for personalized nutrition targets
 class UserProfile extends Equatable {
@@ -30,6 +39,7 @@ class UserProfile extends Equatable {
   final String? gender; // 'M' or 'F'
   final ActivityLevel? activityLevel;
   final Goal? goal;
+  final HealthFocus? healthFocus;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -41,6 +51,7 @@ class UserProfile extends Equatable {
     this.gender,
     this.activityLevel,
     this.goal,
+    this.healthFocus,
     this.createdAt,
     this.updatedAt,
   });
@@ -74,7 +85,10 @@ class UserProfile extends Equatable {
   /// Calculate Basal Metabolic Rate using Mifflin-St Jeor equation
   /// Returns null if required data is missing
   double? calculateBMR() {
-    if (heightCm == null || weightKg == null || ageYears == null || gender == null) {
+    if (heightCm == null ||
+        weightKg == null ||
+        ageYears == null ||
+        gender == null) {
       return null;
     }
 
@@ -120,7 +134,8 @@ class UserProfile extends Equatable {
     final calories = getTargetCalories();
     if (calories == null) return null;
 
-    final protein = goal == Goal.gainMuscle ? calories * 0.3 / 4 : calories * 0.25 / 4;
+    final protein =
+        goal == Goal.gainMuscle ? calories * 0.3 / 4 : calories * 0.25 / 4;
     final fat = calories * 0.25 / 9;
     final carbs = (calories - (protein * 4) - (fat * 9)) / 4;
 

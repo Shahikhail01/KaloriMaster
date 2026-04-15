@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/meal_log.dart';
 import '../../domain/repositories/meal_log_repository.dart';
@@ -43,7 +43,8 @@ class MealLogLocalDataSourceImpl implements MealLogLocalDataSource {
       final box = await hive.openBox<MealLogHiveModel>(boxName);
       final logs = <MealLogHiveModel>[];
 
-      DateTime current = DateTime(startDate.year, startDate.month, startDate.day);
+      DateTime current =
+          DateTime(startDate.year, startDate.month, startDate.day);
       final end = DateTime(endDate.year, endDate.month, endDate.day);
 
       while (current.isBefore(end) || current.isAtSameMomentAs(end)) {
@@ -101,7 +102,8 @@ class MealLogRepositoryImpl implements MealLogRepository {
   Future<Either<Failure, List<MealLog>>> getMealLogsForDateRange(
       DateTime startDate, DateTime endDate) async {
     try {
-      final models = await localDataSource.getMealLogsForDateRange(startDate, endDate);
+      final models =
+          await localDataSource.getMealLogsForDateRange(startDate, endDate);
       return Right(models.map((m) => m.toDomain()).toList());
     } catch (e) {
       return Left(CacheFailure(e.toString()));
@@ -140,7 +142,8 @@ class MealLogRepositoryImpl implements MealLogRepository {
           id: '${dateKey.toIso8601String()}_${entry.id}',
           date: dateKey,
           meals: {
-            mealCategory: MealLogCategory(category: mealCategory, entries: [entry])
+            mealCategory:
+                MealLogCategory(category: mealCategory, entries: [entry])
           },
           createdAt: now,
           updatedAt: now,
@@ -176,8 +179,8 @@ class MealLogRepositoryImpl implements MealLogRepository {
   }
 
   @override
-  Future<Either<Failure, void>> updateMealEntry(
-      DateTime date, String mealCategory, String entryId, MealEntry updatedEntry) async {
+  Future<Either<Failure, void>> updateMealEntry(DateTime date,
+      String mealCategory, String entryId, MealEntry updatedEntry) async {
     try {
       final existing = await getMealLogForDate(date);
 
@@ -187,7 +190,8 @@ class MealLogRepositoryImpl implements MealLogRepository {
       );
 
       if (log != null) {
-        final updated = log.updateMealEntry(mealCategory, entryId, updatedEntry);
+        final updated =
+            log.updateMealEntry(mealCategory, entryId, updatedEntry);
         return saveMealLog(updated);
       }
 

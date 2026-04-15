@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_ce/hive.dart';
 import '../models/menu_model.dart';
 
 abstract class MenuLocalDataSource {
@@ -10,43 +10,43 @@ abstract class MenuLocalDataSource {
 }
 
 class MenuLocalDataSourceImpl implements MenuLocalDataSource {
-  static const String _key = 'cached_menus';
-  final SharedPreferences _prefs;
+  static const String _boxName = 'menus_box';
+  final HiveInterface _hive;
 
-  MenuLocalDataSourceImpl(this._prefs);
+  MenuLocalDataSourceImpl(this._hive);
+
+  Future<Box<String>> _getBox() async {
+    return await _hive.openBox<String>(_boxName);
+  }
 
   @override
   Future<List<MenuModel>> getCachedMenus() async {
-    final jsonStr = _prefs.getString(_key);
-    if (jsonStr == null) return [];
-    final List<dynamic> jsonList = json.decode(jsonStr) as List<dynamic>;
-    return jsonList
-        .map((e) => MenuModel.fromJson(e as Map<String, dynamic>))
+    final box = await _getBox();
+    final List<MenuModel> menus = box.values
+        .map((jsonStr) => MenuModel.fromJson(json.decode(jsonStr) as Map<String, dynamic>))
         .toList();
+    // Sort by scannedAt descending
+    menus.sort((a, b) => b.scannedAt.compareTo(a.scannedAt));
+    return menus;
   }
 
   @override
   Future<void> cacheMenu(MenuModel menu) async {
-    final menus = await getCachedMenus();
-    menus.removeWhere((m) => m.id == menu.id);
-    menus.insert(0, menu);
-    await _prefs.setString(_key, json.encode(menus.map((m) => m.toJson()).toList()));
+    final box = await _getBox();
+    await box.put(menu.id, json.encode(menu.toJson()));
   }
 
   @override
   Future<MenuModel?> getMenuById(String id) async {
-    final menus = await getCachedMenus();
-    try {
-      return menus.firstWhere((m) => m.id == id);
-    } catch (_) {
-      return null;
-    }
+    final box = await _getBox();
+    final jsonStr = box.get(id);
+    if (jsonStr == null) return null;
+    return MenuModel.fromJson(json.decode(jsonStr) as Map<String, dynamic>);
   }
 
   @override
   Future<void> deleteMenu(String id) async {
-    final menus = await getCachedMenus();
-    menus.removeWhere((m) => m.id == id);
-    await _prefs.setString(_key, json.encode(menus.map((m) => m.toJson()).toList()));
+    final box = await _getBox();
+    await box.delete(id);
   }
 }

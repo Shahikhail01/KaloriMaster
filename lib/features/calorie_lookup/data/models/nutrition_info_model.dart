@@ -18,6 +18,9 @@ class NutritionInfoModel extends NutritionInfo {
     super.servingWeight,
     super.allergens,
     super.cookingMethod,
+    super.healthGrade,
+    super.aiVerdict,
+    super.tags,
   });
 
   /// Parse from Nutritionix API (legacy format)
@@ -48,9 +51,11 @@ class NutritionInfoModel extends NutritionInfo {
       protein: (json['protein'] as num?)?.toDouble(),
       carbs: (json['carbohydrates'] as num?)?.toDouble() ??
           (json['carbs'] as num?)?.toDouble(),
-      fat: (json['fat'] as num?)?.toDouble() ?? (json['totalFat'] as num?)?.toDouble(),
+      fat: (json['fat'] as num?)?.toDouble() ??
+          (json['totalFat'] as num?)?.toDouble(),
       fiber: (json['fiber'] as num?)?.toDouble(),
-      sugar: (json['sugar'] as num?)?.toDouble() ?? (json['sugars'] as num?)?.toDouble(),
+      sugar: (json['sugar'] as num?)?.toDouble() ??
+          (json['sugars'] as num?)?.toDouble(),
       sodium: (json['sodium'] as num?)?.toDouble(),
       saturatedFat: (json['saturatedFat'] as num?)?.toDouble(),
       cholesterol: (json['cholesterol'] as num?)?.toDouble(),
@@ -58,6 +63,9 @@ class NutritionInfoModel extends NutritionInfo {
       servingWeight: (json['servingWeight'] as num?)?.toDouble(),
       allergens: (json['allergens'] as List<dynamic>?)?.cast<String>(),
       cookingMethod: json['cookingMethod'] as String?,
+      healthGrade: json['healthGrade'] as String?,
+      aiVerdict: json['aiVerdict'] as String?,
+      tags: (json['tags'] as List<dynamic>?)?.cast<String>(),
     );
   }
 
@@ -78,10 +86,34 @@ class NutritionInfoModel extends NutritionInfo {
       servingWeight: (json['servingWeight'] as num?)?.toDouble(),
       allergens: (json['allergens'] as List<dynamic>?)?.cast<String>(),
       cookingMethod: json['cookingMethod'] as String?,
+      healthGrade: json['healthGrade'] as String?,
+      aiVerdict: json['aiVerdict'] as String?,
+      tags: (json['tags'] as List<dynamic>?)?.cast<String>(),
     );
   }
 
-  /// Serialize to JSON for local cache storage
+  /// Create model from domain entity
+  factory NutritionInfoModel.fromDomain(NutritionInfo domain) {
+    return NutritionInfoModel(
+      foodName: domain.foodName,
+      calories: domain.calories,
+      protein: domain.protein,
+      carbs: domain.carbs,
+      fat: domain.fat,
+      fiber: domain.fiber,
+      sugar: domain.sugar,
+      sodium: domain.sodium,
+      saturatedFat: domain.saturatedFat,
+      cholesterol: domain.cholesterol,
+      servingUnit: domain.servingUnit,
+      servingWeight: domain.servingWeight,
+      allergens: domain.allergens,
+      cookingMethod: domain.cookingMethod,
+      healthGrade: domain.healthGrade,
+      aiVerdict: domain.aiVerdict,
+      tags: domain.tags,
+    );
+  }
   Map<String, dynamic> toJson() {
     return {
       'foodName': foodName,
@@ -98,6 +130,9 @@ class NutritionInfoModel extends NutritionInfo {
       'servingWeight': servingWeight,
       'allergens': allergens,
       'cookingMethod': cookingMethod,
+      'healthGrade': healthGrade,
+      'aiVerdict': aiVerdict,
+      'tags': tags,
     };
   }
 }

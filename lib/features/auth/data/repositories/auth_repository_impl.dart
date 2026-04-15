@@ -26,6 +26,18 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, UserEntity>> signInWithGoogle() async {
+    try {
+      final user = await _dataSource.signInWithGoogle();
+      return Right(user);
+    } on FirebaseAuthException catch (e) {
+      return Left(AuthFailure(_authMessage(e.code)));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
   Future<Either<Failure, UserEntity>> registerWithEmail({
     required String email,
     required String password,
@@ -69,6 +81,8 @@ class AuthRepositoryImpl implements AuthRepository {
         return 'Please enter a valid email address.';
       case 'too-many-requests':
         return 'Too many attempts. Please try again later.';
+      case 'sign_in_cancelled':
+        return 'Google sign-in was cancelled.';
       default:
         return 'Authentication failed. Please try again.';
     }

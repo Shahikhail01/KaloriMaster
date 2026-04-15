@@ -32,7 +32,8 @@ class PermissionsCubit extends Cubit<PermissionsState> {
       await _prefsService.setPermissionsDone();
       emit(PermissionsAllGranted());
     } else {
-      emit(PermissionsError('Camera permission is required to use KaloriMaster.'));
+      emit(PermissionsError(
+          'Camera permission is required to use KaloriMaster.'));
     }
   }
 

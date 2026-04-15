@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../domain/entities/user_profile.dart';
 
 part 'user_profile_hive_model.g.dart';
@@ -27,9 +27,12 @@ class UserProfileHiveModel {
   int? goalIndex;
 
   @HiveField(7)
-  DateTime? createdAt;
+  int? healthFocusIndex;
 
   @HiveField(8)
+  DateTime? createdAt;
+
+  @HiveField(9)
   DateTime? updatedAt;
 
   UserProfileHiveModel({
@@ -40,6 +43,7 @@ class UserProfileHiveModel {
     this.gender,
     this.activityLevelIndex,
     this.goalIndex,
+    this.healthFocusIndex,
     this.createdAt,
     this.updatedAt,
   });
@@ -56,6 +60,9 @@ class UserProfileHiveModel {
           ? ActivityLevel.values[activityLevelIndex!]
           : null,
       goal: goalIndex != null ? Goal.values[goalIndex!] : null,
+      healthFocus: healthFocusIndex != null
+          ? HealthFocus.values[healthFocusIndex!]
+          : null,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -71,6 +78,7 @@ class UserProfileHiveModel {
       gender: entity.gender,
       activityLevelIndex: entity.activityLevel?.index,
       goalIndex: entity.goal?.index,
+      healthFocusIndex: entity.healthFocus?.index,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
     );

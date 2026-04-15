@@ -24,8 +24,8 @@ abstract class MealLogRepository {
       DateTime date, String mealCategory, String entryId);
 
   /// Update meal entry
-  Future<Either<Failure, void>> updateMealEntry(
-      DateTime date, String mealCategory, String entryId, MealEntry updatedEntry);
+  Future<Either<Failure, void>> updateMealEntry(DateTime date,
+      String mealCategory, String entryId, MealEntry updatedEntry);
 
   /// Delete entire meal log for a date
   Future<Either<Failure, void>> deleteMealLog(DateTime date);

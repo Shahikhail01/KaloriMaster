@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "502037617307",
+    "project_id": "kalorimaster-debug",
+    "storage_bucket": "kalorimaster-debug.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:502037617307:android:b9bb16b636c011c617443e",
+        "android_client_info": {
+          "package_name": "com.shahisoft.debug.kalorimaster"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCFAFlV4c-N-0c4Y2ety1u3_C9d6QWX0KY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

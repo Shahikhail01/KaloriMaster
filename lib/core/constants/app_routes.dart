@@ -13,4 +13,5 @@ class AppRoutes {
   static const String menuItemDetail = '/menu-item-detail';
   static const String profileSetup = '/profile-setup';
   static const String scanHistory = '/scan-history';
+  static const String theVault = '/the-vault';
 }

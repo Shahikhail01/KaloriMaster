@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import '../../domain/entities/meal_log.dart';
 
 part 'meal_log_hive_model.g.dart';
@@ -29,6 +29,12 @@ class MealEntryHiveModel {
   @HiveField(7)
   DateTime addedAt;
 
+  @HiveField(8)
+  String? restaurantName;
+
+  @HiveField(9)
+  String? healthGrade;
+
   MealEntryHiveModel({
     required this.id,
     required this.foodName,
@@ -38,6 +44,8 @@ class MealEntryHiveModel {
     this.fat,
     this.portionMultiplier = 1.0,
     required this.addedAt,
+    this.restaurantName,
+    this.healthGrade,
   });
 
   MealEntry toDomain() {
@@ -50,6 +58,8 @@ class MealEntryHiveModel {
       fat: fat,
       portionMultiplier: portionMultiplier,
       addedAt: addedAt,
+      restaurantName: restaurantName,
+      healthGrade: healthGrade,
     );
   }
 
@@ -63,6 +73,8 @@ class MealEntryHiveModel {
       fat: entity.fat,
       portionMultiplier: entity.portionMultiplier,
       addedAt: entity.addedAt,
+      restaurantName: entity.restaurantName,
+      healthGrade: entity.healthGrade,
     );
   }
 }
@@ -90,7 +102,8 @@ class MealLogCategoryHiveModel {
   static MealLogCategoryHiveModel fromDomain(MealLogCategory entity) {
     return MealLogCategoryHiveModel(
       category: entity.category,
-      entries: entity.entries.map((e) => MealEntryHiveModel.fromDomain(e)).toList(),
+      entries:
+          entity.entries.map((e) => MealEntryHiveModel.fromDomain(e)).toList(),
     );
   }
 }
@@ -134,7 +147,8 @@ class MealLogHiveModel {
     return MealLogHiveModel(
       id: entity.id,
       date: entity.date,
-      meals: entity.meals.map((key, value) => MapEntry(key, MealLogCategoryHiveModel.fromDomain(value))),
+      meals: entity.meals.map((key, value) =>
+          MapEntry(key, MealLogCategoryHiveModel.fromDomain(value))),
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
     );

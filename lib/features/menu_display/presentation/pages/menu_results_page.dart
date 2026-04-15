@@ -81,7 +81,8 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.07),
                       borderRadius: BorderRadius.circular(AppConstants.radiusM),
-                      border: Border.all(color: AppColors.warning.withValues(alpha: 0.27)),
+                      border: Border.all(
+                          color: AppColors.warning.withValues(alpha: 0.27)),
                     ),
                     child: Text(
                       nutritionState.message,
@@ -113,8 +114,12 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
                           ? widget.menu.items
                           : widget.menu.items.where((item) {
                               final description = item.description ?? '';
-                              return item.name.toLowerCase().contains(_filterQuery) ||
-                                  description.toLowerCase().contains(_filterQuery);
+                              return item.name
+                                      .toLowerCase()
+                                      .contains(_filterQuery) ||
+                                  description
+                                      .toLowerCase()
+                                      .contains(_filterQuery);
                             }).toList();
 
                       if (visibleItems.isEmpty) {
@@ -136,8 +141,7 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
                                   name: item.name,
                                   description: item.description,
                                   price: item.price,
-                                  estimatedCalories:
-                                      nutrition.calories.toInt(),
+                                  estimatedCalories: nutrition.calories.toInt(),
                                 )
                               : item;
 
@@ -148,7 +152,9 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
                               extra: {
                                 'item': enrichedItem,
                                 'nutrition': nutrition,
-                                'nutritionCubit': context.read<NutritionCubit>(),
+                                'restaurantName': widget.menu.restaurantName,
+                                'nutritionCubit':
+                                    context.read<NutritionCubit>(),
                               },
                             ),
                           );
@@ -208,7 +214,7 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
         AppConstants.spacingS,
       ),
       child: LayoutBuilder(
-        builder: (context, constraints) {
+        builder: (layoutContext, constraints) {
           final filterField = TextField(
             controller: _filterController,
             style: const TextStyle(color: AppColors.textPrimary),
@@ -229,7 +235,8 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppConstants.radiusM),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                borderSide:
+                    const BorderSide(color: AppColors.primary, width: 1.5),
               ),
             ),
           );
@@ -333,7 +340,8 @@ class _MenuResultsPageState extends State<MenuResultsPage> {
     controller.dispose();
 
     final trimmedName = itemName?.trim();
-    if (trimmedName == null || trimmedName.isEmpty || !mounted) return;
+    if (!context.mounted) return;
+    if (trimmedName == null || trimmedName.isEmpty) return;
 
     context.read<NutritionCubit>().lookupSingle(trimmedName);
     context.push(

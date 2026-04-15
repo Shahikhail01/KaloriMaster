@@ -57,7 +57,8 @@ class MealLogWeekLoaded extends MealLogState {
   final List<MealLog> mealsForWeek;
   final DateTime startDate;
 
-  const MealLogWeekLoaded({required this.mealsForWeek, required this.startDate});
+  const MealLogWeekLoaded(
+      {required this.mealsForWeek, required this.startDate});
 
   @override
   List<Object?> get props => [mealsForWeek, startDate];

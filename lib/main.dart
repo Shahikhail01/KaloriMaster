@@ -1,11 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'injection/injection.dart';
 
+// Hive Models
+import 'features/user_profile/data/models/user_profile_hive_model.dart';
+import 'features/meal_log/data/models/meal_log_hive_model.dart';
+import 'features/scan_history/data/models/scan_history_hive_model.dart';
+import 'features/discovery/data/models/saved_meal_hive_model.dart';
+import 'features/discovery/data/models/saved_restaurant_hive_model.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await configureDependenciesForTesting();
+  await Hive.initFlutter();
+
+  // Register Hive Adapters
+  Hive.registerAdapter(UserProfileHiveModelAdapter()); // typeId: 1
+  Hive.registerAdapter(MealEntryHiveModelAdapter());   // typeId: 2
+  Hive.registerAdapter(MealLogCategoryHiveModelAdapter()); // typeId: 3
+  Hive.registerAdapter(MealLogHiveModelAdapter());     // typeId: 4
+  Hive.registerAdapter(ScanHistoryHiveModelAdapter()); // typeId: 5
+  Hive.registerAdapter(SavedMealHiveModelAdapter());       // typeId: 6
+  Hive.registerAdapter(SavedRestaurantHiveModelAdapter()); // typeId: 7
+
+  await Firebase.initializeApp();
+  await configureDependencies();
   runApp(const KaloriMasterApp());
 }
 

@@ -34,10 +34,12 @@ Use exactly this schema (all numeric values are per standard serving):
   "servingUnit":"string",
   "servingWeight":number,
   "allergens":["string"],
-  "cookingMethod":"string"
+  "cookingMethod":"string",
+  "tags":["string"]
 }
 Include all fields if possible. For "allergens", use: "nuts", "dairy", "gluten", "eggs", "soy", "shellfish", "peanuts" (or empty if none apply).
 For "cookingMethod", use: "grilled", "fried", "steamed", "baked", "boiled", "raw" (or infer from description if possible).
+For "tags", include 2-4 descriptive tags like "High Protein", "Low Carb", "Heart Healthy", "Plant Based", "High Fiber", "Keto Friendly", "Low Sodium".
 ''';
 
   static const _systemPromptBatch = '''
@@ -57,12 +59,14 @@ The object must contain an "items" array where each element follows this schema 
   "servingUnit":"string",
   "servingWeight":number,
   "allergens":["string"],
-  "cookingMethod":"string"
+  "cookingMethod":"string",
+  "tags":["string"]
 }
 The "items" array length must exactly match the input length and preserve the same order.
 Copy each input item name exactly into "foodName". Do not rename, normalize, or translate item names.
 Include all fields if possible. For "allergens", use: "nuts", "dairy", "gluten", "eggs", "soy", "shellfish", "peanuts" (or empty if none apply).
 For "cookingMethod", use: "grilled", "fried", "steamed", "baked", "boiled", "raw" (or infer from description if possible).
+For "tags", include 2-4 descriptive tags like "High Protein", "Low Carb", "Heart Healthy", "Plant Based", "High Fiber", "Keto Friendly", "Low Sodium".
 Example output: {"items":[{...},{...}]}
 ''';
 
@@ -187,14 +191,12 @@ Example output: {"items":[{...},{...}]}
     }
 
     if (content is List) {
-      final text = content
-          .map((part) {
-            if (part is Map<String, dynamic>) {
-              return (part['text'] ?? part['content'] ?? '').toString();
-            }
-            return part.toString();
-          })
-          .join();
+      final text = content.map((part) {
+        if (part is Map<String, dynamic>) {
+          return (part['text'] ?? part['content'] ?? '').toString();
+        }
+        return part.toString();
+      }).join();
       if (text.trim().isEmpty) {
         throw Exception('MiniMax API returned empty content.');
       }

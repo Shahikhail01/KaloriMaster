@@ -10,7 +10,6 @@ import '../../features/auth/presentation/bloc/auth_cubit.dart';
 import '../../features/auth/presentation/pages/auth_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
-import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/home/presentation/pages/enhanced_home_page.dart';
 import '../../features/menu_scanner/presentation/bloc/scanner_cubit.dart';
 import '../../features/menu_scanner/presentation/pages/scanner_page.dart';
@@ -25,6 +24,9 @@ import '../../features/user_profile/presentation/bloc/user_profile_cubit.dart';
 import '../../features/user_profile/presentation/pages/user_profile_setup_page.dart';
 import '../../features/scan_history/presentation/bloc/scan_history_cubit.dart';
 import '../../features/scan_history/presentation/pages/scan_history_page.dart';
+import '../../features/meal_log/presentation/bloc/meal_log_cubit.dart';
+import '../../features/discovery/presentation/bloc/discovery_cubit.dart';
+import '../../features/discovery/presentation/pages/the_vault_page.dart';
 import '../../injection/injection.dart';
 
 final appRouter = GoRouter(
@@ -67,15 +69,25 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.home,
-      builder: (context, state) => BlocProvider(
-        create: (_) => sl<MenuDisplayCubit>(),
-        child: const HomePage(),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => sl<MenuDisplayCubit>()),
+          BlocProvider(create: (_) => sl<MealLogCubit>()),
+          BlocProvider(create: (_) => sl<UserProfileCubit>()),
+          BlocProvider(create: (_) => sl<DiscoveryCubit>()..loadDiscoveryHub()),
+        ],
+        child: const EnhancedHomePage(),
       ),
     ),
     GoRoute(
       path: AppRoutes.enhancedHome,
-      builder: (context, state) => BlocProvider(
-        create: (_) => sl<MenuDisplayCubit>(),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => sl<MenuDisplayCubit>()),
+          BlocProvider(create: (_) => sl<MealLogCubit>()),
+          BlocProvider(create: (_) => sl<UserProfileCubit>()),
+          BlocProvider(create: (_) => sl<DiscoveryCubit>()..loadDiscoveryHub()),
+        ],
         child: const EnhancedHomePage(),
       ),
     ),
@@ -94,6 +106,13 @@ final appRouter = GoRouter(
       ),
     ),
     GoRoute(
+      path: AppRoutes.theVault,
+      builder: (context, state) => BlocProvider.value(
+        value: sl<DiscoveryCubit>(),
+        child: const TheVaultPage(),
+      ),
+    ),
+    GoRoute(
       path: AppRoutes.scanner,
       builder: (context, state) => BlocProvider(
         create: (_) => sl<ScannerCubit>(),
@@ -107,6 +126,7 @@ final appRouter = GoRouter(
         return MultiBlocProvider(
           providers: [
             BlocProvider(create: (_) => sl<NutritionCubit>()),
+            BlocProvider.value(value: sl<DiscoveryCubit>()),
           ],
           child: MenuResultsPage(menu: menu),
         );
@@ -118,9 +138,16 @@ final appRouter = GoRouter(
         final extra = state.extra as Map<String, dynamic>;
         final nutritionCubit = extra['nutritionCubit'] as NutritionCubit?;
 
-        final child = MenuItemDetailPage(
-          item: extra['item'] as MenuItem,
-          nutrition: extra['nutrition'] as NutritionInfo?,
+        final child = MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: sl<MealLogCubit>()),
+            BlocProvider.value(value: sl<DiscoveryCubit>()),
+          ],
+          child: MenuItemDetailPage(
+            item: extra['item'] as MenuItem,
+            nutrition: extra['nutrition'] as NutritionInfo?,
+            restaurantName: extra['restaurantName'] as String?,
+          ),
         );
 
         if (nutritionCubit == null) {

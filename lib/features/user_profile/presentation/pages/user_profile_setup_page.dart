@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/entities/user_profile.dart';
 import '../bloc/user_profile_cubit.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../domain/entities/user_profile.dart';
 
 class UserProfileSetupPage extends StatefulWidget {
   const UserProfileSetupPage({super.key});
@@ -13,574 +11,247 @@ class UserProfileSetupPage extends StatefulWidget {
 }
 
 class _UserProfileSetupPageState extends State<UserProfileSetupPage> {
-  late TextEditingController _heightController;
-  late TextEditingController _weightController;
-  late TextEditingController _ageController;
+  final _formKey = GlobalKey<FormState>();
 
-  String? _selectedGender;
-  ActivityLevel? _selectedActivityLevel;
-  Goal? _selectedGoal;
-
-  late UserProfile _workingProfile;
-
-  bool _isSaving = false;
-  bool _profilePopulated = false;
+  // Form fields
+  double? _height;
+  double? _weight;
+  int? _age;
+  String? _gender = 'M';
+  ActivityLevel _activityLevel = ActivityLevel.sedentary;
+  Goal _goal = Goal.maintain;
 
   @override
   void initState() {
     super.initState();
-    _heightController = TextEditingController();
-    _weightController = TextEditingController();
-    _ageController = TextEditingController();
-
-    _workingProfile = const UserProfile();
-
-    // Load any existing profile to pre-populate fields
-    context.read<UserProfileCubit>().loadProfile();
-  }
-
-  @override
-  void dispose() {
-    _heightController.dispose();
-    _weightController.dispose();
-    _ageController.dispose();
-    super.dispose();
+    final state = context.read<UserProfileCubit>().state;
+    if (state is UserProfileLoaded) {
+      final p = state.profile;
+      _height = p.heightCm;
+      _weight = p.weightKg;
+      _age = p.ageYears;
+      _gender = p.gender ?? 'M';
+      _activityLevel = p.activityLevel ?? ActivityLevel.sedentary;
+      _goal = p.goal ?? Goal.maintain;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<UserProfileCubit, UserProfileState>(
-      listener: (context, state) {
-        if (state is UserProfileLoaded && !_isSaving && !_profilePopulated) {
-          _populateFromProfile(state.profile);
-        } else if (state is UserProfileLoaded && _isSaving) {
-          setState(() => _isSaving = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Profile saved!'),
-              backgroundColor: Colors.green,
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('User Profile'),
+        elevation: 0,
+      ),
+      body: BlocConsumer<UserProfileCubit, UserProfileState>(
+        listener: (context, state) {
+          if (state is UserProfileLoaded) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Profile saved successfully!')),
+            );
+            Navigator.pop(context);
+          }
+        },
+        builder: (context, state) {
+          bool isLoading = state is UserProfileLoading;
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(20.0),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader('Biometrics'),
+                  const SizedBox(height: 16),
+                  _buildBiometricsGrid(),
+                  const SizedBox(height: 24),
+                  _buildHeader('Gender'),
+                  _buildGenderSelector(),
+                  const SizedBox(height: 24),
+                  _buildHeader('Activity Level'),
+                  _buildActivitySelector(),
+                  const SizedBox(height: 24),
+                  _buildHeader('Your Goal'),
+                  _buildGoalSelector(),
+                  const SizedBox(height: 32),
+                  _buildTDEECard(),
+                  const SizedBox(height: 32),
+                  _buildSaveButton(isLoading),
+                ],
+              ),
             ),
           );
-          Navigator.of(context).pop();
-        } else if (state is UserProfileIncomplete && _isSaving) {
-          setState(() => _isSaving = false);
-          Navigator.of(context).pop();
-        } else if (state is UserProfileError && _isSaving) {
-          setState(() => _isSaving = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
-        }
-      },
-      builder: (context, state) {
-        return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: const Text('Complete Your Profile'),
-            centerTitle: true,
-          ),
-          body: Stack(
-            children: [
-              SingleChildScrollView(
-                padding: const EdgeInsets.all(AppConstants.spacingL),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildSectionTitle('Personal Information'),
-                    const SizedBox(height: AppConstants.spacingM),
-                    _buildHeightField(),
-                    const SizedBox(height: AppConstants.spacingM),
-                    _buildWeightField(),
-                    const SizedBox(height: AppConstants.spacingM),
-                    _buildAgeField(),
-                    const SizedBox(height: AppConstants.spacingL),
-                    _buildGenderSelector(),
-                    const SizedBox(height: AppConstants.spacingL),
-                    _buildSectionTitle('Activity Level'),
-                    const SizedBox(height: AppConstants.spacingM),
-                    _buildActivityLevelSelector(),
-                    const SizedBox(height: AppConstants.spacingL),
-                    _buildSectionTitle('Fitness Goal'),
-                    const SizedBox(height: AppConstants.spacingM),
-                    _buildGoalSelector(),
-                    const SizedBox(height: AppConstants.spacingXl),
-                    if (_isFormComplete()) ...[
-                      _buildCalculationPreview(),
-                      const SizedBox(height: AppConstants.spacingL),
-                    ],
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: FilledButton(
-                        onPressed: (_isFormComplete() && !_isSaving)
-                            ? _saveProfile
-                            : null,
-                        child: const Text('Save Profile & Continue'),
-                      ),
-                    ),
-                    const SizedBox(height: AppConstants.spacingL),
-                  ],
-                ),
-              ),
-              if (_isSaving)
-                const Positioned.fill(
-                  child: ColoredBox(
-                    color: Color(0x66000000),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+        },
+      ),
     );
   }
 
-  void _populateFromProfile(UserProfile profile) {
-    _profilePopulated = true;
-    _heightController.text = profile.heightCm?.toString() ?? '';
-    _weightController.text = profile.weightKg?.toString() ?? '';
-    _ageController.text = profile.ageYears?.toString() ?? '';
-    setState(() {
-      _selectedGender = profile.gender;
-      _selectedActivityLevel = profile.activityLevel;
-      _selectedGoal = profile.goal;
-      _updateProfile();
-    });
-  }
-
-  Widget _buildSectionTitle(String title) {
+  Widget _buildHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: AppColors.textPrimary,
-      ),
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
     );
   }
 
-  Widget _buildHeightField() {
-    return TextField(
-      controller: _heightController,
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        labelText: 'Height (cm)',
-        hintText: 'e.g., 175',
-        prefixIcon: const Icon(Icons.height),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusM),
+  Widget _buildBiometricsGrid() {
+    return Row(
+      children: [
+        Expanded(
+          child: TextFormField(
+            initialValue: _height?.toString(),
+            decoration: const InputDecoration(labelText: 'Height (cm)', border: OutlineInputBorder()),
+            keyboardType: TextInputType.number,
+            onChanged: (v) => setState(() => _height = double.tryParse(v)),
+            validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+          ),
         ),
-      ),
-      onChanged: (_) => _updateProfile(),
-    );
-  }
-
-  Widget _buildWeightField() {
-    return TextField(
-      controller: _weightController,
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        labelText: 'Weight (kg)',
-        hintText: 'e.g., 70',
-        prefixIcon: const Icon(Icons.scale),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusM),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TextFormField(
+            initialValue: _weight?.toString(),
+            decoration: const InputDecoration(labelText: 'Weight (kg)', border: OutlineInputBorder()),
+            keyboardType: TextInputType.number,
+            onChanged: (v) => setState(() => _weight = double.tryParse(v)),
+            validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+          ),
         ),
-      ),
-      onChanged: (_) => _updateProfile(),
-    );
-  }
-
-  Widget _buildAgeField() {
-    return TextField(
-      controller: _ageController,
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        labelText: 'Age (years)',
-        hintText: 'e.g., 28',
-        prefixIcon: const Icon(Icons.cake),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusM),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TextFormField(
+            initialValue: _age?.toString(),
+            decoration: const InputDecoration(labelText: 'Age', border: OutlineInputBorder()),
+            keyboardType: TextInputType.number,
+            onChanged: (v) => setState(() => _age = int.tryParse(v)),
+            validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+          ),
         ),
-      ),
-      onChanged: (_) => _updateProfile(),
+      ],
     );
   }
 
   Widget _buildGenderSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Gender',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+    return RadioGroup<String>(
+      groupValue: _gender,
+      onChanged: (v) => setState(() => _gender = v),
+      child: Column(
+        children: [
+          RadioListTile<String>(
+            title: const Text('Male'),
+            value: 'M',
           ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: _GenderCard(
-                label: 'Male',
-                icon: Icons.male,
-                isSelected: _selectedGender == 'M',
-                onTap: () => setState(() {
-                  _selectedGender = 'M';
-                  _updateProfile();
-                }),
-              ),
-            ),
-            const SizedBox(width: AppConstants.spacingM),
-            Expanded(
-              child: _GenderCard(
-                label: 'Female',
-                icon: Icons.female,
-                isSelected: _selectedGender == 'F',
-                onTap: () => setState(() {
-                  _selectedGender = 'F';
-                  _updateProfile();
-                }),
-              ),
-            ),
-          ],
-        ),
-      ],
+          RadioListTile<String>(
+            title: const Text('Female'),
+            value: 'F',
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildActivityLevelSelector() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: ActivityLevel.values.map((level) {
-        return _SelectionChip(
-          label: _getActivityLevelLabel(level),
-          isSelected: _selectedActivityLevel == level,
-          onTap: () => setState(() {
-            _selectedActivityLevel = level;
-            _updateProfile();
-          }),
+  Widget _buildActivitySelector() {
+    return DropdownButtonFormField<ActivityLevel>(
+      initialValue: _activityLevel,
+      decoration: const InputDecoration(border: OutlineInputBorder()),
+      items: ActivityLevel.values.map((level) {
+        return DropdownMenuItem(
+          value: level,
+          child: Text(level.name.replaceAll(RegExp(r'(?=[A-Z])'), ' ').toUpperCase()),
         );
       }).toList(),
+      onChanged: (v) => setState(() => _activityLevel = v!),
     );
   }
 
   Widget _buildGoalSelector() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: Goal.values.map((goal) {
-        return _SelectionChip(
-          label: _getGoalLabel(goal),
-          isSelected: _selectedGoal == goal,
-          onTap: () => setState(() {
-            _selectedGoal = goal;
-            _updateProfile();
-          }),
-        );
-      }).toList(),
+    return SegmentedButton<Goal>(
+      segments: [
+        ButtonSegment(value: Goal.loseFat, label: const Text('Lose Fat'), icon: const Icon(Icons.trending_down)),
+        ButtonSegment(value: Goal.maintain, label: const Text('Maintain'), icon: const Icon(Icons.remove)),
+        ButtonSegment(value: Goal.gainMuscle, label: const Text('Build Muscle'), icon: const Icon(Icons.trending_up)),
+      ],
+      selected: {_goal},
+      onSelectionChanged: (Set<Goal> newSelection) {
+        setState(() => _goal = newSelection.first);
+      },
     );
   }
 
-  Widget _buildCalculationPreview() {
-    final tdee = _workingProfile.calculateTDEE();
-    final targetCals = _workingProfile.getTargetCalories();
-    final macros = _workingProfile.getTargetMacros();
-    final bmi = _workingProfile.calculateBMI();
-    final bmiCategory = _workingProfile.getBMICategory();
+  Widget _buildTDEECard() {
+    final tempProfile = UserProfile(
+      heightCm: _height,
+      weightKg: _weight,
+      ageYears: _age,
+      gender: _gender,
+      activityLevel: _activityLevel,
+      goal: _goal,
+    );
 
-    return Container(
-      padding: const EdgeInsets.all(AppConstants.spacingM),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(AppConstants.radiusM),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Your Personalized Targets',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppConstants.spacingM),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _MetricTile(
-                label: 'BMI',
-                value: bmi?.toStringAsFixed(1) ?? '—',
-                subtitle: bmiCategory ?? '',
-              ),
-              _MetricTile(
-                label: 'TDEE',
-                value: tdee?.toStringAsFixed(0) ?? '—',
-                subtitle: 'kcal/day',
-              ),
-              _MetricTile(
-                label: 'Goal',
-                value: targetCals?.toStringAsFixed(0) ?? '—',
-                subtitle: 'kcal/day',
-              ),
-            ],
-          ),
-          if (macros != null) ...[
-            const SizedBox(height: AppConstants.spacingM),
-            const Text(
-              'Daily Macro Targets',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
-              ),
-            ),
+    if (!tempProfile.isCalculationReady) return const SizedBox.shrink();
+
+    final targetCals = tempProfile.getTargetCalories()?.toInt() ?? 0;
+    final bmi = tempProfile.calculateBMI()?.toStringAsFixed(1) ?? '0';
+
+    return Card(
+      color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          children: [
+            const Text('Your Daily Target', style: TextStyle(fontSize: 16)),
             const SizedBox(height: 8),
+            Text(
+              '$targetCals kcal',
+              style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Theme.of(context).primaryColor),
+            ),
+            const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _MacroTile(
-                  label: 'Protein',
-                  value: macros['protein']?.toStringAsFixed(0) ?? '0',
-                  unit: 'g',
-                  color: const Color(0xFFFF6B6B),
-                ),
-                _MacroTile(
-                  label: 'Carbs',
-                  value: macros['carbs']?.toStringAsFixed(0) ?? '0',
-                  unit: 'g',
-                  color: const Color(0xFF4ECDC4),
-                ),
-                _MacroTile(
-                  label: 'Fat',
-                  value: macros['fat']?.toStringAsFixed(0) ?? '0',
-                  unit: 'g',
-                  color: const Color(0xFFFFD93D),
-                ),
+                _buildMiniStat('BMI', bmi),
+                _buildMiniStat('Category', tempProfile.getBMICategory() ?? '-'),
               ],
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  bool _isFormComplete() {
-    return _heightController.text.isNotEmpty &&
-        _weightController.text.isNotEmpty &&
-        _ageController.text.isNotEmpty &&
-        _selectedGender != null &&
-        _selectedActivityLevel != null &&
-        _selectedGoal != null;
-  }
-
-  void _updateProfile() {
-    setState(() {
-      _workingProfile = UserProfile(
-        heightCm: double.tryParse(_heightController.text),
-        weightKg: double.tryParse(_weightController.text),
-        ageYears: int.tryParse(_ageController.text),
-        gender: _selectedGender,
-        activityLevel: _selectedActivityLevel,
-        goal: _selectedGoal,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
-    });
-  }
-
-  void _saveProfile() {
-    setState(() => _isSaving = true);
-    context.read<UserProfileCubit>().updateProfile(_workingProfile);
-  }
-
-  String _getActivityLevelLabel(ActivityLevel level) {
-    switch (level) {
-      case ActivityLevel.sedentary:
-        return 'Sedentary';
-      case ActivityLevel.lightlyActive:
-        return 'Lightly Active';
-      case ActivityLevel.moderatelyActive:
-        return 'Moderately Active';
-      case ActivityLevel.veryActive:
-        return 'Very Active';
-      case ActivityLevel.extremelyActive:
-        return 'Extremely Active';
-    }
-  }
-
-  String _getGoalLabel(Goal goal) {
-    switch (goal) {
-      case Goal.loseFat:
-        return 'Lose Fat';
-      case Goal.maintain:
-        return 'Maintain';
-      case Goal.gainMuscle:
-        return 'Gain Muscle';
-    }
-  }
-}
-
-class _GenderCard extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _GenderCard({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface,
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.border,
-            width: isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(AppConstants.radiusM),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, size: 32, color: isSelected ? AppColors.primary : AppColors.textSecondary),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: isSelected ? AppColors.primary : AppColors.textSecondary,
-              ),
-            ),
-          ],
         ),
       ),
     );
   }
-}
 
-class _SelectionChip extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _SelectionChip({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Chip(
-        label: Text(label),
-        backgroundColor:
-            isSelected ? AppColors.primary : AppColors.surface,
-        side: BorderSide(
-          color: isSelected ? AppColors.primary : AppColors.border,
-          width: isSelected ? 2 : 1,
-        ),
-        labelStyle: TextStyle(
-          color: isSelected ? Colors.white : AppColors.textPrimary,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class _MetricTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final String subtitle;
-
-  const _MetricTile({
-    required this.label,
-    required this.value,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildMiniStat(String label, String value) {
     return Column(
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          subtitle,
-          style: const TextStyle(fontSize: 11, color: AppColors.textHint),
-        ),
+        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
       ],
     );
   }
-}
 
-class _MacroTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final String unit;
-  final Color color;
-
-  const _MacroTile({
-    required this.label,
-    required this.value,
-    required this.unit,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '$value$unit',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-        ],
+  Widget _buildSaveButton(bool isLoading) {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        onPressed: isLoading ? null : () {
+          if (_formKey.currentState!.validate()) {
+            final profile = UserProfile(
+              heightCm: _height,
+              weightKg: _weight,
+              ageYears: _age,
+              gender: _gender,
+              activityLevel: _activityLevel,
+              goal: _goal,
+              updatedAt: DateTime.now(),
+            );
+            context.read<UserProfileCubit>().updateProfile(profile);
+          }
+        },
+        child: isLoading
+            ? const CircularProgressIndicator(color: Colors.white)
+            : const Text('Save Profile', style: TextStyle(fontSize: 18)),
       ),
     );
   }

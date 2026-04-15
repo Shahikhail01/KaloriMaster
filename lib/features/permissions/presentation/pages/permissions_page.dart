@@ -37,7 +37,8 @@ class _PermissionsPageState extends State<PermissionsPage> {
               action: SnackBarAction(
                 label: 'Settings',
                 textColor: Colors.white,
-                onPressed: () => context.read<PermissionsCubit>().openSettings(),
+                onPressed: () =>
+                    context.read<PermissionsCubit>().openSettings(),
               ),
             ),
           );
@@ -60,13 +61,16 @@ class _PermissionsPageState extends State<PermissionsPage> {
                     decoration: BoxDecoration(
                       gradient: AppColors.primaryGradient,
                       borderRadius: BorderRadius.circular(20),
-                      boxShadow: AppColors.primaryGlow(radius: 24, opacity: 0.4),
+                      boxShadow:
+                          AppColors.primaryGlow(radius: 24, opacity: 0.4),
                     ),
-                    child: const Icon(Icons.security_rounded, color: AppColors.onPrimary, size: 36),
+                    child: const Icon(Icons.security_rounded,
+                        color: AppColors.onPrimary, size: 36),
                   ),
                   const SizedBox(height: AppConstants.spacingL),
                   ShaderMask(
-                    shaderCallback: (b) => AppColors.primaryGradient.createShader(b),
+                    shaderCallback: (b) =>
+                        AppColors.primaryGradient.createShader(b),
                     child: Text(
                       'Permissions\nNeeded',
                       style: GoogleFonts.poppins(
@@ -96,7 +100,9 @@ class _PermissionsPageState extends State<PermissionsPage> {
                               .toList(),
                         );
                       }
-                      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+                      return const Center(
+                          child: CircularProgressIndicator(
+                              color: AppColors.primary));
                     },
                   ),
                   const Spacer(),
@@ -108,15 +114,19 @@ class _PermissionsPageState extends State<PermissionsPage> {
                       decoration: BoxDecoration(
                         gradient: AppColors.primaryGradient,
                         borderRadius: BorderRadius.circular(14),
-                        boxShadow: AppColors.primaryGlow(radius: 20, opacity: 0.4),
+                        boxShadow:
+                            AppColors.primaryGlow(radius: 20, opacity: 0.4),
                       ),
                       child: FilledButton(
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14)),
                         ),
-                        onPressed: () => context.read<PermissionsCubit>().requestPermissions(),
+                        onPressed: () => context
+                            .read<PermissionsCubit>()
+                            .requestPermissions(),
                         child: Text(
                           'Grant Permissions',
                           style: GoogleFonts.poppins(

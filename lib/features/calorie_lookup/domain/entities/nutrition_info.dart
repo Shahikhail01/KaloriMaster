@@ -17,6 +17,9 @@ class NutritionInfo extends Equatable {
   final double? servingWeight; // in grams
   final List<String>? allergens; // ['nuts', 'dairy', 'gluten', 'eggs']
   final String? cookingMethod; // 'grilled', 'fried', 'steamed', 'raw', 'baked'
+  final String? healthGrade; // 'A', 'B', 'C', 'D', 'F'
+  final String? aiVerdict; // One-sentence summary
+  final List<String>? tags; // ['High Protein', 'Keto', etc.]
 
   const NutritionInfo({
     required this.foodName,
@@ -33,7 +36,28 @@ class NutritionInfo extends Equatable {
     this.servingWeight,
     this.allergens,
     this.cookingMethod,
+    this.healthGrade,
+    this.aiVerdict,
+    this.tags,
   });
+
+  /// Get color for health grade
+  String getGradeColor() {
+    switch (healthGrade?.toUpperCase()) {
+      case 'A':
+        return '#43A047'; // emerald green
+      case 'B':
+        return '#8BC34A'; // light green
+      case 'C':
+        return '#FB8C00'; // amber
+      case 'D':
+        return '#F4511E'; // deep orange
+      case 'F':
+        return '#E53935'; // ruby red
+      default:
+        return '#9E9E9E'; // grey
+    }
+  }
 
   /// Calculate health score (1-10, where 10 is healthiest)
   /// Based on macros, fiber, sugar, sodium, and saturated fat
@@ -45,33 +69,49 @@ class NutritionInfo extends Equatable {
       final caloriesPer100g = (calories / servingWeight!) * 100;
       if (caloriesPer100g > 200) {
         score -= 3;
-      } else if (caloriesPer100g > 150) score -= 1;
+      } else if (caloriesPer100g > 150) {
+        score -= 1;
+      }
     }
 
     // High protein is good
-    if (protein != null && protein! > 20) score += 1;
+    if (protein != null && protein! > 20) {
+      score += 1;
+    }
 
     // High fiber is good
-    if (fiber != null && fiber! > 5) score += 1;
+    if (fiber != null && fiber! > 5) {
+      score += 1;
+    }
 
     // Penalize sugar
     if (sugar != null) {
       if (sugar! > 20) {
         score -= 3;
-      } else if (sugar! > 10) score -= 1;
+      } else if (sugar! > 10) {
+        score -= 1;
+      }
     }
 
     // Penalize sodium (>500mg per serving is high)
-    if (sodium != null && sodium! > 500) score -= 2;
+    if (sodium != null && sodium! > 500) {
+      score -= 2;
+    }
 
     // Penalize saturated fat
-    if (saturatedFat != null && saturatedFat! > 10) score -= 2;
+    if (saturatedFat != null && saturatedFat! > 10) {
+      score -= 2;
+    }
 
     // Penalize cholesterol (>100mg per serving is elevated)
-    if (cholesterol != null && cholesterol! > 100) score -= 1;
+    if (cholesterol != null && cholesterol! > 100) {
+      score -= 1;
+    }
 
     // Bonus for fried foods being penalty
-    if (cookingMethod == 'fried') score -= 2;
+    if (cookingMethod == 'fried') {
+      score -= 2;
+    }
 
     // Cap between 1 and 10
     return score.clamp(1, 10);
@@ -157,6 +197,9 @@ class NutritionInfo extends Equatable {
     double? servingWeight,
     List<String>? allergens,
     String? cookingMethod,
+    String? healthGrade,
+    String? aiVerdict,
+    List<String>? tags,
   }) {
     return NutritionInfo(
       foodName: foodName ?? this.foodName,
@@ -173,6 +216,9 @@ class NutritionInfo extends Equatable {
       servingWeight: servingWeight ?? this.servingWeight,
       allergens: allergens ?? this.allergens,
       cookingMethod: cookingMethod ?? this.cookingMethod,
+      healthGrade: healthGrade ?? this.healthGrade,
+      aiVerdict: aiVerdict ?? this.aiVerdict,
+      tags: tags ?? this.tags,
     );
   }
 
@@ -192,5 +238,8 @@ class NutritionInfo extends Equatable {
         servingWeight,
         allergens,
         cookingMethod,
+        healthGrade,
+        aiVerdict,
+        tags,
       ];
 }

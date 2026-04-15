@@ -10,6 +10,8 @@ class MealEntry extends Equatable {
   final double? fat;
   final double portionMultiplier; // e.g., 0.5, 1.0, 1.5, 2.0
   final DateTime addedAt;
+  final String? restaurantName;
+  final String? healthGrade;
 
   const MealEntry({
     required this.id,
@@ -20,11 +22,14 @@ class MealEntry extends Equatable {
     this.fat,
     this.portionMultiplier = 1.0,
     required this.addedAt,
+    this.restaurantName,
+    this.healthGrade,
   });
 
   /// Get macros scaled by portion multiplier
   double get scaledCalories => calories * portionMultiplier;
-  double? get scaledProtein => protein != null ? protein! * portionMultiplier : null;
+  double? get scaledProtein =>
+      protein != null ? protein! * portionMultiplier : null;
   double? get scaledCarbs => carbs != null ? carbs! * portionMultiplier : null;
   double? get scaledFat => fat != null ? fat! * portionMultiplier : null;
 
@@ -37,6 +42,8 @@ class MealEntry extends Equatable {
     double? fat,
     double? portionMultiplier,
     DateTime? addedAt,
+    String? restaurantName,
+    String? healthGrade,
   }) {
     return MealEntry(
       id: id ?? this.id,
@@ -47,6 +54,8 @@ class MealEntry extends Equatable {
       fat: fat ?? this.fat,
       portionMultiplier: portionMultiplier ?? this.portionMultiplier,
       addedAt: addedAt ?? this.addedAt,
+      restaurantName: restaurantName ?? this.restaurantName,
+      healthGrade: healthGrade ?? this.healthGrade,
     );
   }
 
@@ -60,6 +69,8 @@ class MealEntry extends Equatable {
         fat,
         portionMultiplier,
         addedAt,
+        restaurantName,
+        healthGrade,
       ];
 }
 
@@ -73,7 +84,8 @@ class MealLogCategory extends Equatable {
     required this.entries,
   });
 
-  double get totalCalories => entries.fold(0, (sum, e) => sum + e.scaledCalories);
+  double get totalCalories =>
+      entries.fold(0, (sum, e) => sum + e.scaledCalories);
   double? get totalProtein => entries.isEmpty
       ? null
       : entries.fold<double>(0.0, (sum, e) => sum + (e.scaledProtein ?? 0.0));
@@ -175,16 +187,14 @@ class MealLog extends Equatable {
   }
 
   /// Update entry in a meal category
-  MealLog updateMealEntry(
-      String category, String entryId, MealEntry updated) {
+  MealLog updateMealEntry(String category, String entryId, MealEntry updated) {
     final categories = {...meals};
     final existing = categories[category];
 
     if (existing != null) {
       categories[category] = existing.copyWith(
-        entries: existing.entries
-            .map((e) => e.id == entryId ? updated : e)
-            .toList(),
+        entries:
+            existing.entries.map((e) => e.id == entryId ? updated : e).toList(),
       );
     }
 

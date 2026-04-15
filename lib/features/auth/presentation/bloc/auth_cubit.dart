@@ -34,6 +34,18 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
+  Future<void> signInWithGoogle() async {
+    emit(AuthLoading());
+    final result = await _authRepository.signInWithGoogle();
+    result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (user) async {
+        await _prefsService.setUserId(user.uid);
+        emit(AuthAuthenticated(user));
+      },
+    );
+  }
+
   Future<void> register(String email, String password) async {
     emit(AuthLoading());
     final result = await _authRepository.registerWithEmail(

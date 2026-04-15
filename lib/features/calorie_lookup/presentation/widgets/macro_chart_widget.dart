@@ -8,7 +8,8 @@ class MacroChart extends StatelessWidget {
   final NutritionInfo nutrition;
   final double size;
 
-  const MacroChart({super.key, 
+  const MacroChart({
+    super.key,
     required this.nutrition,
     this.size = 200,
   });
@@ -44,8 +45,7 @@ class MacroChart extends StatelessWidget {
                 PieChartSectionData(
                   color: AppColors.proteinColor,
                   value: proteinPct,
-                  title:
-                      '${proteinPct.toStringAsFixed(0)}%\nProtein',
+                  title: '${proteinPct.toStringAsFixed(0)}%\nProtein',
                   radius: size / 3.5,
                   titleStyle: const TextStyle(
                     color: Colors.white,
@@ -56,8 +56,7 @@ class MacroChart extends StatelessWidget {
                 PieChartSectionData(
                   color: AppColors.carbsColor,
                   value: carbsPct,
-                  title:
-                      '${carbsPct.toStringAsFixed(0)}%\nCarbs',
+                  title: '${carbsPct.toStringAsFixed(0)}%\nCarbs',
                   radius: size / 3.5,
                   titleStyle: const TextStyle(
                     color: AppColors.onPrimary,
